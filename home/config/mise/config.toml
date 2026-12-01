@@ -1,4 +1,5 @@
 [tools]
+"github:verus-lang/verus" = "release/0.2026.11.22.1ce6a59"
 node = "26"
 php = "latest"
 pnpm = "11"
