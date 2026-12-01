@@ -12,6 +12,9 @@ screen_reader_detection_done = true
 [projects."/Users/cj/Projects/marketplace-strangedomains"]
 trust_level = "trusted"
 
+[projects."/Users/cj/Projects/gavel"]
+trust_level = "trusted"
+
 [desktop]
 followUpQueueMode = "steer"
 conversationDetailMode = "STEPS_PROSE"
