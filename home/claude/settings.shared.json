@@ -47,5 +47,5 @@
     "blockWritesOutsideWorkingDirectories": true
   },
   "outputStyle": "Lucid",
-  "autoMemoryEnabled": false
+  "autoMemoryEnabled": true
 }

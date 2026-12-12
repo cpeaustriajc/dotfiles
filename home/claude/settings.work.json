@@ -1,4 +1,5 @@
 {
+  "autoMemoryEnabled": true,
   "model": "opus",
   "effortLevel": "medium",
   "bashOutputMaxChars": 10000,
