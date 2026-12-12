@@ -124,6 +124,7 @@ with tempfile.TemporaryDirectory() as tmp:
     write("copies/b/same.md", "same\n")
     write("copies/c/other.md", "changed\n")
     copies = tree / "copies"
+    case("a missing source fails", drifted(copies, {"a/gone.md": ["b/same.md"]}), ["a/gone.md: missing source"])
     case("an equal copy passes", drifted(copies, {"a/src.md": ["b/same.md"]}), [])
     case("a changed copy fails", drifted(copies, {"a/src.md": ["c/other.md"]}),
          ["c/other.md: differs from a/src.md; edit the source, then copy it again"])

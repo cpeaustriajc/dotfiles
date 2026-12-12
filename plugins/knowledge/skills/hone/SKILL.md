@@ -1,9 +1,12 @@
 ---
 name: hone
 description: >
-  This skill should be used to learn from repeated corrections, reflect on sessions or diagnose
+  This skill should be used to improve a workflow after repeated corrections or diagnose
   recurring agent mistakes. Excludes one-off edits.
 ---
+
+For a memory review or dreaming, use `dossier`. For a recap, use `recall`.
+Check whether an existing control already catches the failures before adding guidance.
 
 A correction I made twice is a missing mechanism: propose its cheapest durable fix. On a code host, read a PR's inline review comments too: the conversation view leaves them out.
 

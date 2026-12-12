@@ -68,6 +68,9 @@ To look up an option in `home.nix`, search the
 and history. Work stays separate. Antigravity reads the shared text from `~/.gemini/GEMINI.md`.
 Home Manager links skills into `~/.agents/skills` and `~/.gemini/config/skills`.
 Claude keeps its own marketplace installations and version history.
+Run `python3 -I scripts/audit_skill_installs.py` from the repository root to
+compare user-level runtime files across all four profiles. The check reads
+local files only. Check project overrides in the active session separately.
 
 On switch, Home Manager installs [Dossier](../dossier/README.md) and registers
 its SessionStart reminder alongside the Stop checker in both Claude profiles,

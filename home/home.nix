@@ -18,7 +18,7 @@ let
   stop = ''"$HOME/.local/libexec/dotfiles-guidance" --stop'';
   dossier = pkgs.buildGoModule {
     pname = "dossier";
-    version = "0.1.0";
+    version = "0.2.0";
     src = ../dossier;
     vendorHash = null;
   };

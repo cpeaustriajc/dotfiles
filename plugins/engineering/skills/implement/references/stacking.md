@@ -1,19 +1,24 @@
 # Stacked PRs
 
-Read this when the work's issue has a blocker whose PR is still open.
+Use one chain per dependency path. Keep unrelated work on the trunk. Record
+the expected branch names bottom to top before publishing. Start each change
+from its predecessor and target that branch. Land bottom up, then recheck
+bases, revisions and checks after each restack.
 
-Build items of one project ship as stacked diffs in blocked-by order, landed bottom-up. Branch off the blocker's
-branch, and open the PR against it; an item with no open blocker branches off the trunk. A stack
-of parallel branches off the trunk costs a restack later: every PR rebases and loses its verify
-verdict. The PR base is the record every tool shares, so a fresh session finds the base there.
-A builder rebases only its own branch; the coordinator restacks
-after a merge, bottom up.
+Discover the host's stacking capabilities and the project's preferred tool.
+When publishing to a host with explicit stacks, link existing PRs in order.
+Check current help first. A chain of correct bases can still have no membership.
+For read-only reviews, report gaps without changing anything.
 
-Use the tool the project already uses (`gh stack`, Graphite `gt`, git-town); with none, plain git
-and the PR base (`git rebase --onto <trunk> <old base> <branch>` after the bottom merges, then
-`gh pr edit --base`). Check each command with `--help` before its first use: these tools change
-often.
+Read back each PR's head and base from the host. Where stacks are supported,
+read the entire ordered membership independently. Pass the planned trunk and
+heads to `python3 -I scripts/check_stack.py main first second`. Supply the
+observed state on stdin as JSON, for example:
 
-Sources: `github/gh-stack` README; graphite.com/docs/cheatsheet; git-town.com/stacked-changes; the
-autopilot-stack playbook in `cursor/plugins` (pstack), which keeps one linear stack and records
-the parent only as the PR base.
+```json
+{"bases":{"first":"main","second":"first"},"members":["first","second"]}
+```
+
+Use `"members":null` only when the host lacks stacks. An empty list means
+no members. Missing permissions or an incomplete response leave verification
+blocked. Never substitute the plan for observed data.

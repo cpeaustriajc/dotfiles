@@ -41,7 +41,7 @@ The skill then loads as `/engineering:implement`.
 - It asks you no design questions. An easy choice follows the closest pattern in the code, and the pull request lists it.
 - A costly question stops the run. Claude moves the ticket to `needs-info` and adds a note.
 - `review-loop` checks the commits: verify, code review and simplify.
-- For a spec or several tickets, one parallel worker builds each ready ticket. Each worker opens its own pull request.
+- For a spec or several tickets, build ready tickets on separate branches, in parallel when available or one at a time. Respect the requested stop point.
 - It starts a ticket only after each blocker is closed, or is pushed as the base of its stack.
 
 ## Limits
@@ -56,7 +56,7 @@ The skill then loads as `/engineering:implement`.
 - The gate reads Bash commands as text. A merge from a script file, or a Bash edit of its config, passes.
 - It turns on GitHub auto-merge only when its proof covers every changed file and each bot finding has an answer.
 - It never closes a ticket by hand. The merge closes the ticket.
-- A spec or several tickets need a harness that runs parallel workers. In Claude Code, this is Projects.
+- A ticket blocked on an unpublished branch waits at the local commit stop point.
 
 ## More
 

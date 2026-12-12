@@ -38,8 +38,9 @@ One round, in order:
 
 1. Run the project's verify check for the change's issue; with none, the step is BLOCKED.
    Tests: `references/tests.md`.
-2. Run `python3 -I scripts/tests_kept.py --base <base>`. Each line it prints is a finding a user
-   would hit; exit 2 is BLOCKED.
+2. Run `python3 -I scripts/tests_kept.py --base <base>`. Exit 2 is BLOCKED. For a changed
+   assertion compare old and new behavior against the requirement. Preserve coverage.
+   Show any intentional change to the owner for review. Never silently waive the check.
 3. Run the project's code review of the diff, with the issue's acceptance lines and the
    project's users as the purpose.
 4. Fix each finding a user would hit. Handle the rest as the project's review rule says, else

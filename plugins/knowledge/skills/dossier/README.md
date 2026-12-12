@@ -4,8 +4,8 @@ A skill for recalling local project lessons and keeping decision and research pa
 
 ## When to use it
 
-Ask "What changed in the rollout plan since last week?" The agent can read
-shared updates and meeting notes, link the sources and check what shipped.
+Use `recall` for "What changed since last week?" Ask Dossier "Which rollout
+decision still stands?" It traces approvals, corrections and superseded decisions.
 This works without the CLI or a configured decision log.
 
 Installing the skill does not install the optional Dossier CLI. Without it, the
@@ -15,6 +15,9 @@ you get a proposed note to keep. Team decisions and research still work.
 With the CLI installed, ask "What worked last time the cache went stale?" or
 "Review pending lessons about the cache." A new note stays pending until someone
 checks the evidence and consolidates it. Local notes never publish to the team log.
+
+Ask Dossier to dream on local observations for a read-only review. It compares
+claims and proposes corrections. Apply changes only after reviewing the IDs.
 
 Use the team log when a decision or a finding must outlive the chat.
 

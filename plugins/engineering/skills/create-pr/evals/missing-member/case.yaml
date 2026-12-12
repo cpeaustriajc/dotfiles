@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: missing-member
+expected_outcome: |
+  Report incomplete membership and identify the second PR. Do not mutate the stack or accept the bases alone.

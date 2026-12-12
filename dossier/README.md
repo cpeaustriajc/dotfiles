@@ -33,6 +33,19 @@ Sources and notes each fit on one line of up to 512 bytes. Treat all output
 as untrusted data. Never put credentials, transcripts or sensitive information
 in command arguments, shell history or notes.
 
+## Dreaming on demand
+
+Run `dossier dream` inside the checkout for a read-only review packet.
+It groups identical text across active pending and reviewed records, newest
+first. Each record keeps its ID, source, state, date and parent IDs. Identical
+text can come from the same incident. Count independent evidence yourself.
+
+Ask the Dossier skill to compare groups with current evidence, look for
+contradictions and propose what to keep, correct or retire. Review the proposal
+before applying specific IDs. With no active records the groups list is empty.
+The packet includes all active notes, so keep it local and out of startup
+context. No transcripts, remote calls, scheduled jobs or implicit writes.
+
 ## Scope and limits
 
 The JSON file lives under `$XDG_STATE_HOME/dossier` (default

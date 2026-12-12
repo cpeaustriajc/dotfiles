@@ -100,6 +100,8 @@ To link them into another folder, give the folder as the first argument. Never g
 
 ## Skills
 
+See the [plugin audit](docs/plugin-classification.md) for workflow boundaries, profile checks and trial results.
+
 The agent starts a skill when your request matches the skill's description. A typed skill starts
 only when you call it by name.
 

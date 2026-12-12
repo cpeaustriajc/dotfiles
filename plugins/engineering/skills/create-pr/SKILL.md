@@ -32,8 +32,8 @@ tool reads a browser session to upload.
 
 1. No remote: offer to create the repo, private or public.
 2. On the default branch, branch first: by the project's rule, else the tracker's branch name
-   for the issue, else a short topic, with no prefix. Make atomic commits; keep existing commits. Stack on
-   an open blocker PR (`references/stacking.md`).
+   for the issue, else a short topic, with no prefix. Make atomic commits and keep existing commits.
+   For related changes or an open blocker, plan the stack (`references/stacking.md`).
 3. A fresh reader on the cheapest model gets only `git diff <base>...HEAD` and the comment rule,
    so it needs no tools and sees nothing of this session; the harness's code review does not
    replace it. A comment stays when it names a trap (what breaks if the next reader edits
@@ -42,9 +42,10 @@ tool reads a browser session to upload.
    the list is final.
 4. Run the repo's fast checks and `python3 -I scripts/tests_kept.py --base <base>`.
    Red: stop. A `tests_kept.py` finding passes only when the owner allowed that test change.
-5. Push. Read the PR's state on the code host: already open or merged, report its URL and leave
-   it.
+5. Push. Read the PR's state on the code host: if merged, report its URL and stop.
+   For an existing open PR skip creation and continue at step 7.
 6. Open the PR against the given base, else the remote branch it was cut from, with the body per
    `references/pr-body.md` and the evidence per `references/evidence.md`.
-
-Report the URL and anything skipped.
+7. Read back the hosted head revision, base, body and evidence. For dependent
+   changes verify the stack per `references/stacking.md`. Report any mismatch
+   or unavailable check with the URL. Never recreate a PR to retry verification.
