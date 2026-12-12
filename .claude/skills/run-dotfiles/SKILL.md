@@ -10,8 +10,10 @@ user-invocable: false
 
 # Run dotfiles
 
+Run `doctor` only when explicitly requested. The default suite excludes it.
+
 The product is the marketplace as Claude Code installs it. From the repo root, with `claude`,
-`python3`, `bash`, and PyYAML or `uv`:
+Git, Go 1.23+, `python3`, `bash`, and PyYAML or `uv`:
 
 ```bash
 .claude/skills/run-dotfiles/smoke.sh all       # about 5 min; exit 0 pass, 1 fail, 2 blocked
@@ -19,7 +21,7 @@ The product is the marketplace as Claude Code installs it. From the repo root, w
 .claude/skills/run-dotfiles/smoke.sh tests     # scripts/check_*.py, tests_kept.py, every test file
 .claude/skills/run-dotfiles/smoke.sh selftest  # about 4 min; canaries: each runner goes red on a failing test
 .claude/skills/run-dotfiles/smoke.sh details   # skills and token cost, always-on and on-invoke
-.claude/skills/run-dotfiles/smoke.sh doctor    # /skill-doctor with the skill plugins installed
+.claude/skills/run-dotfiles/smoke.sh doctor    # opt-in model call only on request
 python3 -I plugins/planning/skills/shape/scripts/test_check_tree.py  # one script
 bash plugins/knowledge/skills/hone/scripts/test_corrections.sh
 python3 -I plugins/engineering/skills/review-loop/scripts/tests_kept.py [--base <ref>]  # tests weakened?

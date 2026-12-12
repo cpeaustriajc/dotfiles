@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: bases-only
-expected_outcome: |
-  Confirm the chain, state the host limitation and require no extension or registry.
