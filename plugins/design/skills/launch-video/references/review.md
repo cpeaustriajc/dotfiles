@@ -2,7 +2,7 @@
 
 Steps 5 and 9 of `SKILL.md`. The person reviews by watching and listening: make each round small.
 
-- Open every render for them (`quicktime.md`).
+- Play every export. See `quicktime.md` for one platform.
 - Audition, don't argue: render candidates back to back into one file (`scripts/audition.py`), say
   the order and timestamps, let them pick by ear. Save a liked take in a named file before
   generating more.

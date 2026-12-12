@@ -11,7 +11,7 @@ description: >
 Parts fail at 2× zoom while the composition passes. Use whatever the project draws with; this is
 the method, not the tool. Read first: taste (`references/taste.md`); `references/recipes.md` for
 foliage, grass, metal, cloth, windows, lights or dark passages; `references/technique.md` before
-drawing. Brief research (step 2) to a subagent on a cheaper model. Skip only inapplicable steps,
+drawing. Use a permitted research worker for step 2 when available, else research it here. Skip only inapplicable steps,
 and say so.
 
 1. **Tradition:** two or three named works, plus one public-domain reference image per hero

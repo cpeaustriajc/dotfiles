@@ -33,7 +33,7 @@ The skill then loads as `/design:launch-video`.
 
 - Claude changes one thing per review round and tells you what changed.
 - Claude builds the film in HyperFrames, a tool that renders an HTML and GSAP page to MP4. It installs as a separate Claude Code plugin.
-- The voice comes from a local text-to-speech model. The music comes from a local MusicGen model. Both models download to your machine.
+- The bundled recipes use local voice and music models. Other tools can produce the same deliverables.
 - Claude checks frames from the rendered MP4, not only the source.
 - Claude removes downloaded models and scratch projects only after you approve the output.
 

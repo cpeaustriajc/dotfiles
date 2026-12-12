@@ -1,8 +1,8 @@
 # QuickTime (macOS)
 
-QuickTime keeps showing the old file when the same path is reopened. Close its documents first,
-and give the person this line to reopen a render:
+Reopening a path can show a cached render. Use a fresh output filename
+and open that export. Leave unrelated documents open.
 
 ```sh
-osascript -e 'tell application "QuickTime Player" to close every document' && open -a "QuickTime Player" <file>
+open -a "QuickTime Player" "$export_path"
 ```
