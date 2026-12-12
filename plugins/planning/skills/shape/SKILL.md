@@ -1,9 +1,8 @@
 ---
 name: shape
 description: >
-  This skill should be used when the user says "shape this", "write the spec", "put this in a doc"
-  or "set a milestone", when a spec sits in one ticket or direction changes after a demo, and for
-  a project audit or status update.
+  This skill should be used to write a spec, shape a feature, set milestones, extract a spec
+  from a ticket, revise direction after a demo or report project status.
 ---
 
 Read `references/top-down.md`; owners, documents and cycles are in `references/levels.md`.

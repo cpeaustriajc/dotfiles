@@ -4,7 +4,11 @@ set -u
 
 input="$(cat)"
 
-text="$(printf '%s' "$input" | jq -r '[.tool_input | .. | strings] | join("\n")')"
+# The registered matcher also sees other trackers. Only inspect published Linear fields.
+text="$(printf '%s' "$input" | jq -r '
+  select(.tool_name | strings | test("^mcp__([a-z0-9_-]+__)?linear__save_(issue|comment|project|document|status_update)$"; "i"))
+  | [.tool_input | .title, .description, .body, .content, .text | strings] | join("\n")
+')"
 
 match="$(printf '%s' "$text" | grep -o -E -i '/cj-(lab|stack):|self-verify|Before the PR|PASS verdict|re-run command' | head -n 1)"
 

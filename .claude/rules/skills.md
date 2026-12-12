@@ -15,7 +15,7 @@ cost. A token is 4 characters, the estimate `claude plugin details` prints.
 
 | Check | Limit | Source |
 |---|---|---|
-| Every skill's name and description, all together; a skill with `disable-model-invocation: true` counts 0 | 2,000 tokens; target 1,000 | Claude Code's skills page: the listing of names and descriptions loads every turn, its budget "scales at 1% of the model's context window", and it is shared with every other installed skill; on overflow, descriptions are dropped. For a typed-only skill: "Description not in context". 2,000 tokens is 1% of 200K. |
+| Every skill's name and description, all together; a skill with `disable-model-invocation: true` counts 0 | 2,000 tokens in the text check. The guidance check enforces 1,000 including typed skills | Claude Code's skills page: the listing of names and descriptions loads every turn, its budget "scales at 1% of the model's context window", and it is shared with every other installed skill; on overflow, descriptions are dropped. For a typed-only skill: "Description not in context". 2,000 tokens is 1% of 200K. |
 | One `SKILL.md` | 5,000 tokens | Claude Code docs: after compaction a skill keeps its first 5,000 tokens. |
 | Words in one sentence, wrapped lines joined, `;` ends a sentence | 50 | Today's longest is 49. A hypothesis: no source sets one for model-read text. |
 | Filler: the `check_readmes.py` list (`simply`, `just`, `e.g.`, emoji) | none | `wiki.md`. A hypothesis for model-read text. |

@@ -1,9 +1,8 @@
 ---
 name: vision
 description: >
-  This skill should be used when the user has a product idea, asks "is this worth building" or if
-  a tool can sell, says "grill me on this idea", "plan the product" or "set up the initiative" or
-  wants a product update. No ideation.
+  This skill should be used to assess a product idea or commercial potential, plan an initiative
+  or update a product. For finding ideas see scout.
 ---
 
 Read `references/top-down.md` and the Product row of the Tracker section in this skill's project copy.

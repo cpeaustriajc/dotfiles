@@ -1,12 +1,10 @@
 # dotfiles
 
-A skill names no harness and holds no project's facts.
-
-- GitHub flow. verify before push.
-- Write skills with concision and clarity and it must be vendor neutral
-- Don't fight the harness. No Not-Invented-Here. YAGNI. Single source of truth.
-- Never write `references/` as a plugin default, instead, copy the skill to the project directory and have the ai agent set it up where it fits best on that particular project
-- No AI slop. Known terms over explanations. Audit on each frontier model release.
-- Prior art: evidence over authority (`SOURCES.md`).
-- Before adding: `SCOPE.md`, `models/README.md`. After a change: `run-dotfiles`.
-- Checks: `scripts/check_*.py`.
+- Keep skills concise and vendor-neutral. Prefer built-in capabilities and familiar terms.
+- Keep project facts in the project. For project-specific references, copy the skill
+  into the project and choose a location there. Avoid shipping a default `references/` tree.
+- Check [scope](SCOPE.md) and [model choices](models/README.md) before adding a skill.
+  Record evidence for prior art in [sources](SOURCES.md).
+- Revisit guidance when frontier models change. Keep instructions that address observed failures.
+- Use GitHub flow and verify before pushing. After edits, pick the relevant checks from
+  [run-dotfiles](.claude/skills/run-dotfiles/SKILL.md). The repository checks live in `scripts/check_*.py`.

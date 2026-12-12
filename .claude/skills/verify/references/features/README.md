@@ -7,6 +7,7 @@ runners' own result lines.
 
 | Feature | File | Code |
 |---|---|---|
+| Guidance | [Checker](../../../../../scripts/check_guidance.py) | Every nonempty diff. Check profile budgets, scoped rules and invocation policy. |
 | Skills | [skills.md](skills.md) | `plugins/**`, `.claude/skills/**` |
 | Home hooks | [home-hooks.md](home-hooks.md) | `home/claude/hooks/**` |
 | Manifests and READMEs | [manifests.md](manifests.md) | `**/.claude-plugin/**`, `README.md`, `**/README.md`, `scripts/check_readmes.py` |

@@ -1,9 +1,8 @@
 ---
 name: create-pr
 description: >
-  This skill should be used when the user asks to open a pull request: "open a PR", "make a PR for
-  this branch", "create a draft PR" or "PR this against develop". It commits, runs the fast
-  checks, pushes and opens the PR.
+  This skill should be used to open a pull request, draft PR or PR against a named base. Checks,
+  commits and pushes the branch first.
 argument-hint: "[draft] [base-branch]"
 ---
 

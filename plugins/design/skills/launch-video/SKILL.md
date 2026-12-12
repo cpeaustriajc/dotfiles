@@ -1,11 +1,9 @@
 ---
 name: launch-video
 description: >
-  This skill should be used when the user asks for a trailer, teaser, launch video, promo, reel,
-  short, TikTok, ad, "something for social media", a voiceover, thumbnails or launch images, or
-  captions for a video, or says a promo feels flat, "meh" or robotic. It makes a narrated launch
-  video from a live site or brief in every social shape, with local voiceover and music,
-  thumbnails, and per-platform post copy.
+  This skill should be used for launch videos, trailers, teasers, social ads, reels, captions,
+  thumbnails, voiceovers, or a flat or robotic promo. Produces platform variants from a site or
+  brief.
 ---
 
 # Launch video

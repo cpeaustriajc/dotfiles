@@ -1,7 +1,9 @@
 ---
 name: commit
 description: >
-  This skill should be used when the user wants working-tree changes turned into commits: "commit it", "commit this", "lgtm, commit", "commit and push", "push it", "ship it to the branch", "save this to git", or a request to split edits (all, or those in named files or folders) into atomic commits. It often comes right after a fix works or tests pass. It branches if needed, commits in the repo's style and pushes; `local` skips the push. Not for drafting a message only, undo or history rewrites.
+  This skill should be used to commit, split edits into atomic commits, save to Git or push a
+  branch. Branches as needed. Use local to skip push. Excludes message drafts and history
+  rewrites.
 argument-hint: "[local]"
 ---
 

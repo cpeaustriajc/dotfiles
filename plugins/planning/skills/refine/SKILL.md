@@ -1,10 +1,8 @@
 ---
 name: refine
 description: >
-  This skill should be used when the user says "refine these tickets", "anything still
-  unanswered?", "is this ready for an agent", "keep refining until nothing is unclear" or
-  "fact-check the drafts", after tickets drafts a set and before triage marks one ready. It loops
-  drafts through fact probes and cold reads.
+  This skill should be used to refine ticket drafts, fact-check assumptions and resolve open
+  questions before triage or agent handoff.
 ---
 
 Treat each open question as a fact you have not checked yet. You find the facts; I make the

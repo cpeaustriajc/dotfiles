@@ -4,6 +4,29 @@ let
   # A link into the checkout, not into the Nix store: a live edit lands in the repo.
   # The repo must be cloned at ~/Projects/dotfiles.
   link = path: config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Projects/dotfiles/home/${path}";
+  # Pin the checker at switch time. Never execute code from a revision being pushed.
+  checker = pkgs.runCommand "dotfiles-guidance" {} ''
+    mkdir -p "$out"
+    cp ${../scripts/check_guidance.py} "$out/check_guidance.py"
+    cp ${../scripts/check_skills.py} "$out/check_skills.py"
+    cp ${../scripts/check_readmes.py} "$out/check_readmes.py"
+    cp ${../scripts/check_typed_skills.py} "$out/check_typed_skills.py"
+  '';
+  check = pkgs.writeShellScript "dotfiles-guidance" ''
+    exec ${pkgs.python3}/bin/python3 -IB ${checker}/check_guidance.py "$@"
+  '';
+  stop = ''"$HOME/.local/libexec/dotfiles-guidance" --stop'';
+  categories = builtins.attrNames (builtins.readDir ../plugins);
+  skills = lib.concatMap (category:
+    let dir = ../plugins + "/${category}/skills";
+    in map (name: { inherit category name; })
+      (lib.filter (name: builtins.pathExists (dir + "/${name}/SKILL.md"))
+        (builtins.attrNames (builtins.readDir dir)))) categories;
+  skillLinks = base: builtins.listToAttrs (map (skill: {
+    name = "${base}/${skill.name}";
+    value.source = config.lib.file.mkOutOfStoreSymlink
+      "${config.home.homeDirectory}/Projects/dotfiles/plugins/${skill.category}/skills/${skill.name}";
+  }) skills);
 in
 {
   home.username = "cj";
@@ -32,13 +55,20 @@ in
   nix.package = pkgs.nix;
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
-  home.file = {
+  home.file = skillLinks ".agents/skills" // skillLinks ".gemini/config/skills" // {
+    ".claude.personal".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.claude";
+    ".gemini/GEMINI.md".text = builtins.readFile ./agents.md;
+    ".local/libexec/dotfiles-guidance".source = check;
+    "Projects/dotfiles/.git/hooks/pre-push".source = pkgs.writeShellScript "dotfiles-pre-push" ''
+      exec ${check} --pre-push
+    '';
     ".zshrc".source = link "zshrc";
 
     ".claude/CLAUDE.md".text = builtins.readFile ./agents.md + "\n" + builtins.readFile ./claude/claude-code.md;
-    ".codex/AGENTS.md".text = builtins.readFile ./agents.md + "\n" + builtins.readFile ./codex/codex.md;
-    # Codex writes config.toml itself (trust, notices); it writes to the link target, so the link stays.
-    ".codex/config.toml".source = link "codex/config.toml";
+    # claude_work (CLAUDE_CONFIG_DIR=~/.claude.work) gets the same rules; hooks and status line
+    # stay in ~/.claude and claude/settings.work.json points at them.
+    ".claude.work/CLAUDE.md".text = builtins.readFile ./agents.md + "\n" + builtins.readFile ./claude/claude-code.md;
+    ".codex/AGENTS.md".text = builtins.readFile ./agents.md;
 
     ".claude/prompting.md".source = link "claude/prompting.md";
     ".claude/statusline-command.sh".source = link "claude/statusline-command.sh";
@@ -74,25 +104,68 @@ in
     ".config/mise/config.toml".source = link "config/mise/config.toml";
   };
 
-  # Claude Code rewrites ~/.claude/settings.json itself, so it is not a link. Only the keys of
-  # claude/settings.shared.json are synced: they replace the live values. Under "permissions"
-  # only the listed sub-keys replace, so the live allow and deny lists stay. Every other live key
-  # keeps its value and its place. A new key goes at the end.
-  home.activation.claudeSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    live="$HOME/.claude/settings.json"
-    src=/dev/null
-    [ -f "$live" ] && src="$live"
-    tmp="$(mktemp)"
-    ${pkgs.jq}/bin/jq -n --slurpfile shared ${./claude/settings.shared.json} '
-      $shared[0] as $s
-      | reduce ($s | keys[]) as $k (first(inputs) // {};
-          .[$k] = if $k == "permissions" then (.permissions // {}) * $s.permissions else $s[$k] end)
-    ' "$src" > "$tmp"
-    if ! cmp -s "$tmp" "$live"; then
-      run mkdir -p "$HOME/.claude"
-      run install -m 600 "$tmp" "$live.hm-tmp"
-      run mv "$live.hm-tmp" "$live"
+  # Codex writes private project paths to this file. Seed a local copy only once.
+  home.activation.codexDefaults = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    target="$HOME/.codex/config.toml"
+    if [ ! -e "$target" ] && [ ! -L "$target" ]; then
+      run install -m 600 ${./codex/config.toml} "$target"
     fi
-    rm -f "$tmp"
+  '';
+
+  # Append our own command once. Keep positions of existing Codex hooks (trust is indexed).
+  home.activation.agentHooks = lib.hm.dag.entryAfter [ "claudeSettings" "linkGeneration" ] ''
+    register_stop() {
+      live="$1"
+      src=/dev/null
+      [ -f "$live" ] && src="$live"
+      tmp="$(mktemp)"
+      ${pkgs.jq}/bin/jq -n --arg cmd ${lib.escapeShellArg stop} --arg kind "$2" '
+        (first(inputs) // {}) |
+        if $kind == "agy" then
+          .["dotfiles-guidance"].Stop = [{type:"command",command:$cmd}]
+        else
+          if any(.hooks.Stop[]?.hooks[]?; .command == $cmd) then .
+          else .hooks.Stop += [{hooks:[{type:"command",command:$cmd,timeout:5}]}] end
+        end
+      ' "$src" > "$tmp"
+      if ! cmp -s "$tmp" "$live"; then
+        run mkdir -p "$(dirname "$live")"
+        run install -m 600 "$tmp" "$live.hm-tmp"
+        run mv "$live.hm-tmp" "$live"
+      fi
+      rm -f "$tmp"
+    }
+    register_stop "$HOME/.claude/settings.json" claude
+    register_stop "$HOME/.claude.work/settings.json" claude
+    register_stop "$HOME/.codex/hooks.json" codex
+    register_stop "$HOME/.gemini/config/hooks.json" agy
+  '';
+
+  # Claude Code rewrites each profile's settings.json itself, so it is not a link. Only the keys
+  # of the source file are synced: claude/settings.shared.json into ~/.claude (claude_personal),
+  # claude/settings.work.json into ~/.claude.work (claude_work). They replace the live values.
+  # Under "permissions" only the listed sub-keys replace, so the live allow and deny lists stay.
+  # Every other live key keeps its value and its place. A new key goes at the end.
+  home.activation.claudeSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    sync_settings() {
+      shared="$1" dir="$2"
+      live="$dir/settings.json"
+      src=/dev/null
+      [ -f "$live" ] && src="$live"
+      tmp="$(mktemp)"
+      ${pkgs.jq}/bin/jq -n --slurpfile shared "$shared" '
+        $shared[0] as $s
+        | reduce ($s | keys[]) as $k (first(inputs) // {};
+            .[$k] = if $k == "permissions" then (.permissions // {}) * $s.permissions else $s[$k] end)
+      ' "$src" > "$tmp"
+      if ! cmp -s "$tmp" "$live"; then
+        run mkdir -p "$dir"
+        run install -m 600 "$tmp" "$live.hm-tmp"
+        run mv "$live.hm-tmp" "$live"
+      fi
+      rm -f "$tmp"
+    }
+    sync_settings ${./claude/settings.shared.json} "$HOME/.claude"
+    sync_settings ${./claude/settings.work.json} "$HOME/.claude.work"
   '';
 }

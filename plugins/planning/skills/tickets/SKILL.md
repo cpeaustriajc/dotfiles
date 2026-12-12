@@ -1,9 +1,8 @@
 ---
 name: tickets
 description: >
-  This skill should be used when the user says "break this into tickets", "cut the next slice",
-  "write the issue", "file these bugs as issues" or "rewrite this ticket", or a ticket is too
-  long. It writes slices, or one bug or chore.
+  This skill should be used to split work into tickets, cut the next slice, file bugs or chores
+  and rewrite oversized issues.
 ---
 
 Read `references/top-down.md` first: the Tracker section of this skill's project copy says where each part lands, and

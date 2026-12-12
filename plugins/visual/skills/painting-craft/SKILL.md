@@ -1,11 +1,9 @@
 ---
 name: painting-craft
 description: >
-  This skill should be used whenever a picture is drawn, painted, illustrated or animated in code
-  or a 3D tool: scenes, figures, creatures, vehicles, buildings, landscapes. Also when reference art
-  is pasted, a picture looks off, flat, floating or out of proportion, or costume, armour or
-  vehicle research is needed. It paints to a gallery standard with a screenshot review loop. Not
-  for UI icons, charts or diagrams.
+  This skill should be used for pictures or animation in code or 3D, reference art, visual
+  flaws, proportions and research on costumes, armour or vehicles. Excludes UI icons, charts and
+  diagrams.
 ---
 
 # Painting craft

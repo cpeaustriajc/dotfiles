@@ -1,9 +1,8 @@
 ---
 name: review-loop
 description: >
-  This skill should be used after a build or a fix, before its PR is marked ready, and when the
-  user says "run the review loop" or "is this ready for review". It runs verify, code review and
-  simplify in rounds until a round changes nothing.
+  This skill should be used after a build or fix, before marking a PR ready or when asked to run
+  the review loop. Verifies, reviews and simplifies until stable.
 ---
 
 The thread that built the change runs this loop on its own diff, because it holds the purpose;

@@ -1,9 +1,8 @@
 ---
 name: cleanup
 description: >
-  This skill should be used when the user says "cleanup", "clean up after yourself", "tear down
-  the dev server", "archive this session" or "clean up stale branches". It removes what a session
-  left once safe. Not code tidying.
+  This skill should be used to remove session leftovers, tear down servers, archive sessions or
+  clean stale branches. Excludes code tidying.
 ---
 
 "Clean up" is the go: remove each proven item without asking; ask only in the repo sweep.

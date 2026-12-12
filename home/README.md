@@ -38,7 +38,7 @@ The way to change a file depends on how home-manager puts it in `~`.
 
 - To change a linked file, edit it here or at its live path. Both paths open the same file, so you
   need no switch.
-- To change `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`, edit `agents.md`, `codex/codex.md` or
+- To change `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`, edit `agents.md` or
   `claude/claude-code.md`, then run the switch.
 - To add a file or a hook, add a line to `home.nix`, then run the switch.
 
@@ -52,22 +52,47 @@ Zed, gh, git and mise write their config through the link, so a change from the 
 On macOS, Ghostty also loads `~/Library/Application Support/com.mitchellh.ghostty/config` after
 the linked file, and its values win. Keep that file absent, and put each setting in
 `config/ghostty/config`.
-`CLAUDE.md` is `agents.md` followed by `claude/claude-code.md`. `AGENTS.md` is `agents.md` followed by `codex/codex.md`.
+`CLAUDE.md` is `agents.md` followed by `claude/claude-code.md`. Codex reads the shared `agents.md` alone.
+
+Home Manager seeds `~/.codex/config.toml` from `codex/config.toml` on first use.
+Edit the live copy for project trust and hook approvals. Keep them out of the tracked defaults.
+If upgrading from the old symlink, save the live file privately before switching and
+restore any machine-specific entries to the new local copy.
 
 To look up an option in `home.nix`, search the
 [home-manager options](https://home-manager-options.extranix.com/).
 
+## Agent profiles and verification
+
+`~/.claude.personal` points to the existing `~/.claude` profile. Both share credentials
+and history. Work stays separate. Antigravity reads the shared text from `~/.gemini/GEMINI.md`.
+Home Manager links skills into `~/.agents/skills` and `~/.gemini/config/skills`.
+Claude keeps its own marketplace installations and version history.
+
+On switch, Home Manager registers a Stop command in both Claude profiles, Codex
+and Antigravity. In Codex, use `/hooks` to review the new command before first use.
+The checker only evaluates this checkout. The Git pre-push hook checks each outgoing
+branch tip using the checker installed at the last switch. Run
+`python3 -I scripts/check_guidance.py` from the repo root to check local edits.
+Run the switch again after changing the checker. See the [audit](../docs/hook-audit.md).
+
 ## Sync settings.json
 
-Claude Code rewrites `~/.claude/settings.json` itself, so the file is not a link. Only the keys in
-`claude/settings.shared.json` sync. The other live keys stay on the machine.
+Claude Code rewrites each profile's `settings.json` itself, so the file is not a link. Only the
+keys in the source file sync: `claude/settings.shared.json` into `~/.claude` (`claude_personal`),
+`claude/settings.work.json` into `~/.claude.work` (`claude_work`). The other live keys stay on
+the machine.
+
+The work file keeps Claude Team usage down: Haiku subagents, medium effort, a cap on command
+output, the status line and migration guard, and no advisor model. Its hooks and status line run
+from `~/.claude`. `claude_work` also gets the same `CLAUDE.md`.
 
 - At each switch, each shared key replaces its live value. Under `permissions`, only the shared
   sub-keys replace their live values, so the live `allow` and `deny` lists stay.
 - To keep a change that Claude Code made to a shared key, run `claude/settings-capture.sh`. The
   script copies the live values of the shared keys into `settings.shared.json`.
 - At session start, the `settings-drift.sh` hook prints one line if a shared key differs from
-  `settings.shared.json`.
+  `settings.shared.json`. It checks only `~/.claude`.
 
 ## tmux
 

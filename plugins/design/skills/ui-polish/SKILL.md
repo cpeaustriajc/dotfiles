@@ -1,9 +1,7 @@
 ---
 name: ui-polish
 description: >
-  This skill should be used when the user asks to review a UI against its design, polish spacing,
-  type, colour or motion, or sign off a visual change. It compares the screen with the design and
-  gives a Before/After/Why table.
+  This skill should be used for an explicit UI review against a design, covering layout, type, colour, motion and visual sign-off.
 disable-model-invocation: true
 ---
 

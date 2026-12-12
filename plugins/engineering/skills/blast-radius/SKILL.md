@@ -1,6 +1,8 @@
 ---
 name: blast-radius
-description: "This skill should be used when the user asks what a change or PR could break, whether a PR is safe to merge, or for its blast radius or merge risk. It finds breakage beyond the diff and proves the one fact the change is safe because of by running real code."
+description: >
+  This skill should be used to assess merge risk, trace what a PR or change could break beyond
+  the diff and prove its safety assumptions.
 argument-hint: "<change: PR, branch, commit or diff>"
 ---
 
