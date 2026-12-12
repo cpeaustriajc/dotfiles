@@ -1,4 +1,3 @@
-"""Compare a planned linear stack with a normalized host response on stdin."""
 import json
 import sys
 

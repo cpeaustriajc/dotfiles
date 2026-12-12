@@ -1,4 +1,3 @@
-"""Compare user-level skill payloads with this checkout. No network or writes."""
 from pathlib import Path
 import json
 import sys
