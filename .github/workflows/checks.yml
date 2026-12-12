@@ -1,6 +1,3 @@
-# The checks: smoke.sh validate, tests (with tests_kept.py) and selftest (the canaries).
-# On a pull request this file and the graders it runs come from the PR, so they are trusted only
-# while the "graders unchanged" job in graders.yml passes. That job runs from the base branch.
 name: checks
 on:
   pull_request:
