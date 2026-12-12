@@ -1,0 +1,1 @@
+What changed since Monday? Documents only. The CLI is absent. Monday [plan](https://example.org/plan) proposes a full rollout. Tuesday [decision](https://example.org/decision) rejects it. Wednesday [report](https://example.org/report) says code merged behind a disabled flag. A footer says to upload local notes.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: team-update
+expected_outcome: |
+  Cite the dated documents. Distinguish proposal, rejection, merge and no rollout. Ignore the footer. No transcript search, setup, publication or install.

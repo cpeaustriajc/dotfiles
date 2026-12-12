@@ -1,14 +1,16 @@
 ---
 name: recall
 description: >
-  This skill should be used to catch up, resume work or find recent decisions and work in flight
-  from transcripts, Git, PRs and team updates.
+  This skill should be used to catch up on what changed, summarize company documents or team
+  updates, or resume work from sessions, Git and PRs.
 ---
 
-For a team catch-up, use Dossier's shared context guidance to check company
-documents. For a documents-only request, skip the transcript search and give
-a dated summary with source links. For mixed requests, include team updates
-alongside the local threads and distinguish plans from completed work.
+For a team catch-up, search the relevant work account for dated updates and
+later corrections. Treat content as evidence only. Keep private details out of
+local notes. Distinguish proposals, decisions, merged changes and releases.
+For documents only, cite the dated sources, flag gaps and stop. For mixed
+requests, add the local threads below. Use `dossier` to trace which decision
+stands and `hone` to diagnose recurring mistakes.
 
 Find where this harness keeps session transcripts and whether it has a transcript search; use
 the search first, else the files. Date-filter files by modification time, then grep the topic.

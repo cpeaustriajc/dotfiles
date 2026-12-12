@@ -8,7 +8,7 @@ Use it at the start of a session that resumes work, or when you lose track of wh
 
 - For corrections to learn from, use `hone`.
 - For a recorded decision, use `dossier`.
-- For a team update, Recall also checks shared documents through `dossier`.
+- For a team update, Recall checks shared documents and cites dated sources.
   A documents-only catch-up skips session transcripts.
 
 ## Example

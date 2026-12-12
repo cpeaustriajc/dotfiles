@@ -8,8 +8,8 @@ Step 4 of SKILL.md routes each lesson to the first layer that can hold it.
    locally and in CI, with an actionable error.
 3. **Hook**, for a tool-use pattern ("never X on main").
 4. **Test**: end-to-end, for a regressed behaviour.
-5. **Skill**: a lesson about one skill goes into its own SKILL.md or references, never a general
-   file; edit the covering skill before writing a new one. A missed trigger edits the description
+5. **Skill**: propose a change when the process itself needs to change. Keep tool
+   discoveries in project memory. Edit the covering skill before writing a new one. A missed trigger edits the description
    and adds my request as a should-trigger case, proven with the harness's trigger eval.
 6. **Agent definition.**
 7. **Instruction file** (AGENTS.md, CLAUDE.md or a rule scoped to paths): rules and preferences only,
