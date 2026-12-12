@@ -150,3 +150,9 @@ files or evals.
 @gamalinosqui, @PawelHuryn, @elitemaks, @triviwritescode, @kunchenguid, @MarkAIbuilder,
 @paulhq, @jondot, @p_rabtsevich, @jana_builds, @ZetsubosenseiG, @brungarc, @nzhlsk,
 @davekiss, @inc_ongi, @iPuneetSingh
+
+## Local project memory
+
+- [Dreaming](https://platform.claude.com/cookbook/managed-agents-cma-dreaming-with-a-dynamic-workflow) separates consolidation from later retrieval.
+- [Observational memory](https://mastra.ai/docs/memory/observational-memory) separates observation and reflection. Dossier makes promotion explicit.
+- Hook contracts for [Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://developers.openai.com/codex/hooks) and [Antigravity](https://antigravity.google/docs/hooks/).

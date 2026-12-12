@@ -40,8 +40,8 @@ def check(files):
         text = '\n'.join(files.get(p, '') for p in paths)
         if tokens(text) > 800:
             errors.append(f'{profile}: move optional guidance out of the 800-unit startup budget')
-        if text.count('~/.optmem/memo wake') > 1:
-            errors.append(f'{profile}: duplicate memory startup')
+        if 'dossier hook ' in text:
+            errors.append(f'{profile}: register memory startup in Home Manager')
     if tokens(files.get(PROJECT, '')) > 300:
         errors.append('AGENTS.md: move task detail to scoped guidance (300 units)')
     names = set()
