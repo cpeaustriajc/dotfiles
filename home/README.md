@@ -69,8 +69,10 @@ and history. Work stays separate. Antigravity reads the shared text from `~/.gem
 Home Manager links skills into `~/.agents/skills` and `~/.gemini/config/skills`.
 Claude keeps its own marketplace installations and version history.
 
-On switch, Home Manager registers a Stop command in both Claude profiles, Codex
-and Antigravity. In Codex, use `/hooks` to review the new command before first use.
+On switch, Home Manager installs [Dossier](../dossier/README.md) and registers
+its SessionStart reminder alongside the Stop checker in both Claude profiles,
+Codex and Antigravity. In Codex, review new commands with `/hooks` before first use.
+The reminder contains no saved records. Native memory settings stay unchanged.
 The checker only evaluates this checkout. The Git pre-push hook checks each outgoing
 branch tip using the checker installed at the last switch. Run
 `python3 -I scripts/check_guidance.py` from the repo root to check local edits.

@@ -112,7 +112,7 @@ depends on the thread tool's fields. The question hook deliberately permits a re
 
 | Source | What can run without model cooperation | What stays guidance |
 |---|---|---|
-| [Global](../home/agents.md) | SessionStart can run OptMem wake once per primary session if available. Deduplicate by session, skip children, bound output and keep it local. Check whether the shared log is safe for the profile before injecting anything. | Which decisions to retain, consent, weighing evidence and reversibility. Avoid automatic transcript writes or merges. |
+| [Global](../home/agents.md) | SessionStart emits a fixed Dossier reminder. Only reviewed entries appear in local recall. | Which decisions to retain, consent, weighing evidence and reversibility. Avoid automatic transcript writes or merges. |
 | [Global access](../home/agents.md) | Use credential-provider access controls and secret scanning on outgoing changes. Never log tool payloads to prove a secret came from 1Password. | Recognizing sensitive business context and deciding what to disclose. |
 | [Codex](../home/agents.md), [Claude](../home/claude/claude-code.md), [models](../models/README.md) | Validate explicit model and effort fields where exposed. Pin defaults in settings. Check repository state before declaring a revision verified. | Agent count, caller relevance, research quality, risk, progress updates and report length. |
 | [Prompting](../home/claude/prompting.md), [style](../home/claude/output-styles/lucid.md), [prompts](../PROMPTS.md) | Use scoped output schemas where another program consumes the result. | Taste, phrasing, reasoning methods and pasted search prompts. |

@@ -16,6 +16,12 @@ let
     exec ${pkgs.python3}/bin/python3 -IB ${checker}/check_guidance.py "$@"
   '';
   stop = ''"$HOME/.local/libexec/dotfiles-guidance" --stop'';
+  dossier = pkgs.buildGoModule {
+    pname = "dossier";
+    version = "0.1.0";
+    src = ../dossier;
+    vendorHash = null;
+  };
   categories = builtins.attrNames (builtins.readDir ../plugins);
   skills = lib.concatMap (category:
     let dir = ../plugins + "/${category}/skills";
@@ -38,6 +44,7 @@ in
   # The Claude Code hooks need jq.
   home.packages = [
     pkgs.jq
+    dossier
     (if pkgs.stdenv.isDarwin then pkgs.ghostty-bin else pkgs.ghostty)
     pkgs.starship
     pkgs.git
@@ -57,6 +64,7 @@ in
 
   home.file = skillLinks ".agents/skills" // skillLinks ".gemini/config/skills" // {
     ".claude.personal".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.claude";
+    ".local/libexec/dossier".source = "${dossier}/bin/dossier";
     ".gemini/GEMINI.md".text = builtins.readFile ./agents.md;
     ".local/libexec/dotfiles-guidance".source = check;
     "Projects/dotfiles/.git/hooks/pre-push".source = pkgs.writeShellScript "dotfiles-pre-push" ''
@@ -113,16 +121,19 @@ in
 
   # Append our own command once. Keep positions of existing Codex hooks (trust is indexed).
   home.activation.agentHooks = lib.hm.dag.entryAfter [ "claudeSettings" "linkGeneration" ] ''
-    register_stop() {
+    register_agent_hooks() {
       live="$1"
       src=/dev/null
       [ -f "$live" ] && src="$live"
       tmp="$(mktemp)"
-      ${pkgs.jq}/bin/jq -n --arg cmd ${lib.escapeShellArg stop} --arg kind "$2" '
+      ${pkgs.jq}/bin/jq -n --arg cmd ${lib.escapeShellArg stop} --arg kind "$2" --arg memory '"$HOME/.local/libexec/dossier" hook '"$2"  '
         (first(inputs) // {}) |
         if $kind == "agy" then
+          .["dotfiles-dossier"].SessionStart = [{type:"command",command:$memory}] |
           .["dotfiles-guidance"].Stop = [{type:"command",command:$cmd}]
         else
+          (if any(.hooks.SessionStart[]?.hooks[]?; .command == $memory) then .
+           else .hooks.SessionStart += [{hooks:[{type:"command",command:$memory,timeout:5}]}] end) |
           if any(.hooks.Stop[]?.hooks[]?; .command == $cmd) then .
           else .hooks.Stop += [{hooks:[{type:"command",command:$cmd,timeout:5}]}] end
         end
@@ -134,10 +145,10 @@ in
       fi
       rm -f "$tmp"
     }
-    register_stop "$HOME/.claude/settings.json" claude
-    register_stop "$HOME/.claude.work/settings.json" claude
-    register_stop "$HOME/.codex/hooks.json" codex
-    register_stop "$HOME/.gemini/config/hooks.json" agy
+    register_agent_hooks "$HOME/.claude/settings.json" claude
+    register_agent_hooks "$HOME/.claude.work/settings.json" claude
+    register_agent_hooks "$HOME/.codex/hooks.json" codex
+    register_agent_hooks "$HOME/.gemini/config/hooks.json" agy
   '';
 
   # Claude Code rewrites each profile's settings.json itself, so it is not a link. Only the keys
