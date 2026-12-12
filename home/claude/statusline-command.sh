@@ -369,12 +369,12 @@ fi
 # Precedence mirrors Claude Code: env, per-model setting, global setting, full window.
 win=$(int "$ctx_size")
 cand=$(int "${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-}")
-if [ "$cand" -eq 0 ] && [ -f "$HOME/.claude/settings.json" ]; then
+if [ "$cand" -eq 0 ] && [ -f "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" ]; then
   cand=$(int "$(jq -r --arg a "$model_id" --arg b "${model_id%%\[*}" '
     (.modelSettings // {}) as $m
     | ($b | sub("-[0-9]{8}$"; "")) as $c
     | ($m[$a].autoCompactWindow // $m[$b].autoCompactWindow // $m[$c].autoCompactWindow // .autoCompactWindow // "") | tostring
-  ' "$HOME/.claude/settings.json" 2>/dev/null)")
+  ' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" 2>/dev/null)")
 fi
 if [ "$cand" -gt 0 ] && { [ "$win" -eq 0 ] || [ "$cand" -lt "$win" ]; }; then win=$cand; fi
 
@@ -505,10 +505,10 @@ fi
 instr_limit=150000
 instr_root=${toplevel:-$cwd}
 if [ -n "$instr_root" ]; then
-  instr_file="$cache_dir/instr-$(key_hash "$instr_root")"
+  instr_file="$cache_dir/instr-$(key_hash "${CLAUDE_CONFIG_DIR:-$HOME/.claude}|$instr_root")"
   if ! fresh "$instr_file" 60; then
     {
-      cat "$HOME/.claude/CLAUDE.md" "$instr_root/CLAUDE.md" "$instr_root/CLAUDE.local.md" "$instr_root/AGENTS.md" 2>/dev/null
+      cat "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md" "$instr_root/CLAUDE.md" "$instr_root/CLAUDE.local.md" "$instr_root/AGENTS.md" 2>/dev/null
       [ -d "$instr_root/.claude/rules" ] && find "$instr_root/.claude/rules" -name '*.md' -type f -exec cat {} + 2>/dev/null
     } | wc -m | tr -d ' ' > "$instr_file.$$" && mv "$instr_file.$$" "$instr_file"
   fi
