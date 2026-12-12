@@ -1,10 +1,22 @@
 # dossier
 
-A skill that keeps a decision log and research pages for your team. The pages live in the place your team already writes, such as a wiki or Notion, and Claude writes them for people.
+A skill for recalling local project lessons and keeping decision and research pages where your team already writes.
 
 ## When to use it
 
-Use it when a decision or a finding must outlive the chat.
+Ask "What changed in the rollout plan since last week?" The agent can read
+shared updates and meeting notes, link the sources and check what shipped.
+This works without the CLI or a configured decision log.
+
+Installing the skill does not install the optional Dossier CLI. Without it, the
+agent checks project files, tests and Git history. If you ask to save a lesson,
+you get a proposed note to keep. Team decisions and research still work.
+
+With the CLI installed, ask "What worked last time the cache went stale?" or
+"Review pending lessons about the cache." A new note stays pending until someone
+checks the evidence and consolidates it. Local notes never publish to the team log.
+
+Use the team log when a decision or a finding must outlive the chat.
 
 - You say "note that down as a decision" or "supersede that decision".
 - You ask "what did we decide about X".
