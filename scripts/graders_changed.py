@@ -3,9 +3,7 @@
 
 Usage: <changed paths, one per line> | python3 -I scripts/graders_changed.py
 
-The workflow .github/workflows/graders.yml runs this from the base branch on the PR's file list,
-so the PR cannot edit it. When it passes, the checks job ran the base's graders on the PR's content.
-When it fails, the owner reads the grader diff and merges past the check; an agent cannot.
+The filename report is local. Its exit status does not govern merging.
 """
 import sys
 

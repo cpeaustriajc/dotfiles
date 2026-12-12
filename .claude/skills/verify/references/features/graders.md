@@ -1,7 +1,7 @@
 # Graders and CI
 
-What exists: the files that judge a change. `scripts/graders_changed.py` lists them, and
-`.github/workflows/graders.yml` fails a pull request that touches one, so the owner reviews it.
+The local `scripts/graders_changed.py` tool identifies changes to verification files.
+The repository no longer requires a separate status for those files.
 `.github/workflows/checks.yml` runs `smoke.sh validate`, `tests` and `selftest` in CI.
 
 - **Code:** `.github/**`, `scripts/**`, `.claude/skills/verify/**`, `.claude/skills/run-dotfiles/**`,
