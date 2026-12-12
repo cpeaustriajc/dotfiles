@@ -168,8 +168,7 @@ from the revised working tree. No private project documents were used as fixture
    write access. Model runs are optional and consume tokens. No second model
    grades the result. Report missing evidence separately.
 4. Run `python3 -I scripts/check_evals.py` to check the manual fixtures and
-   exercise a real CLI in temporary repositories without a model. The separate
-   `graders unchanged` workflow compares filenames and uses no model.
+   exercise a real CLI in temporary repositories without a model.
 5. Run `python3 -I scripts/check_skill_refs.py` for the 11 shared groups,
    `python3 -I plugins/engineering/skills/create-pr/scripts/test_check_stack.py`
    for hosted comparisons and `(cd dossier && go test ./... && go vet ./...)`

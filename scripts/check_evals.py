@@ -1,4 +1,3 @@
-"""Run offline behavior checks. Leave judgment about prose to manual review."""
 import json
 import os
 from pathlib import Path
