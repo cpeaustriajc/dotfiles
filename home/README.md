@@ -47,7 +47,7 @@ home-manager switch --flake ~/Projects/dotfiles#cj
 ```
 
 The linked files are `~/.zshrc`, `~/.gitconfig`, the config of each app in `config/`, and these
-files in `~/.claude/`: `statusline-command.sh`, the hooks, `agents/` and `output-styles/`.
+files in `~/.claude/`: `statusline-command.sh`, the hooks, and `output-styles/`.
 Zed, gh, git and mise write their config through the link, so a change from the app lands here.
 On macOS, Ghostty also loads `~/Library/Application Support/com.mitchellh.ghostty/config` after
 the linked file, and its values win. Keep that file absent, and put each setting in
