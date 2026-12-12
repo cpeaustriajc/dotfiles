@@ -72,7 +72,6 @@ in
 
     ".claude/prompting.md".source = link "claude/prompting.md";
     ".claude/statusline-command.sh".source = link "claude/statusline-command.sh";
-    ".claude/agents".source = link "claude/agents";
     ".claude/output-styles".source = link "claude/output-styles";
     # One link per hook: the live hooks folder also holds machine-only hooks.
     ".claude/hooks/deny-1m-subagent.sh".source = link "claude/hooks/deny-1m-subagent.sh";
