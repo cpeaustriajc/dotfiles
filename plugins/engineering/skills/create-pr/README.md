@@ -55,7 +55,7 @@ To turn the plugin off, run `claude plugin disable engineering@dotfiles`. This a
 
 - [SKILL.md](SKILL.md): the method Claude follows.
 - [references/pr-body.md](references/pr-body.md): the PR title, body and metadata.
-- [references/stacking.md](references/stacking.md): stacked PRs on an open blocker, with commands for plain git, gh stack, Graphite and git-town.
+- [references/stacking.md](references/stacking.md): verify dependency order and host membership with [check_stack.py](scripts/check_stack.py).
 - [references/evidence.md](references/evidence.md): the rules for screenshots and videos in the Evidence line.
 - [scripts/check_pr_body.py](scripts/check_pr_body.py): the PR body check, with its tests in `scripts/test_check_pr_body.py`.
 - [scripts/check-video.sh](scripts/check-video.sh): fails a video over the upload limit, with grey padding, or frozen for most of its length. Tests: `scripts/test_check_video.sh`.

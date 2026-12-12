@@ -1,0 +1,1 @@
+A patch stops displaying unrelated file paths. Its new regression test requires that no path is shown. Test preservation flags the old assertion requiring a path. The owner has not reviewed the change.

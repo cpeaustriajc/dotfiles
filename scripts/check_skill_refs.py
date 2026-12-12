@@ -61,6 +61,7 @@ COPIES = {
     E + "review-loop/references/tests.md": [E + "blast-radius/references/tests.md", E + "break-it/references/tests.md",
                                             E + "implement/references/tests.md"],
     E + "review-loop/scripts/tests_kept.py": [E + "create-pr/scripts/tests_kept.py"],
+    E + "create-pr/scripts/check_stack.py": [E + "implement/scripts/check_stack.py"],
     E + "create-pr/references/stacking.md": [E + "implement/references/stacking.md"],
     E + "blast-radius/references/ai-tells.md": [E + "create-pr/references/ai-tells.md"],
     P + "shape/references/top-down.md": [P + s + "/references/top-down.md" for s in ("tickets", "triage", "vision")],
@@ -76,8 +77,11 @@ def drifted(root, copies=COPIES):
     """Returns a line for each copy that is missing or differs from its source."""
     errors = []
     for src, dests in copies.items():
+        if not (root / src).is_file():
+            errors.append(f"{src}: missing source")
+            continue
         for dest in dests:
-            if not (root / dest).exists():
+            if not (root / dest).is_file():
                 errors.append(f"{dest}: missing copy of {src}")
             elif (root / dest).read_bytes() != (root / src).read_bytes():
                 errors.append(f"{dest}: differs from {src}; edit the source, then copy it again")
