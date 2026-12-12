@@ -141,7 +141,7 @@ from the revised working tree. No private project documents were used as fixture
 |---|---|---|
 | Are the same skills installed? | The [local audit](../scripts/audit_skill_installs.py) compared the runtime files of all 21 skills in four user profiles. All matched after updating both marketplace profiles. Both fresh sessions discovered Knowledge 1.3.0. The other clients listed all 21 paths or returned the three intended roles. | Project overrides and already-running sessions may differ. A catalog listing can show an older release than a session loads. |
 | Can the model choose a role? | One tools-disabled classification run went from 3/5 to 5/5 on the requests below. Team updates previously went to Dossier and dreaming to Hone. | One sample per revision using only the three descriptions. No inference about long-term performance. |
-| Can it handle the edge cases? | Added 11 prompt cases and trace rubrics across eight skills. A text simulation supplied the relevant skill bodies and grouped prompts by package. It caught “helped” becoming “fixed”. The repeat retained uncertainty. | Simulated answers cannot prove tool use, approval or access controls. No end-to-end score was assigned. |
+| Can it handle the edge cases? | Added 11 prompt cases across eight skills. A text simulation supplied the relevant skill bodies and grouped prompts by package. It caught “helped” becoming “fixed”. The repeat retained uncertainty. | Simulated answers cannot prove tool use, approval or access controls. No end-to-end score was assigned. |
 | Does the stack check catch the original failure? | Correct bases with absent, partial or reordered membership failed. The real three-PR stack passed after reading its bases and ordered members separately. | The caller must distinguish unsupported stacks from incomplete evidence. |
 | Can a review change local memory? | The [dream command](../dossier/README.md) returned two reviewed records, no pending notes and an unchanged history digest. Fixtures covered duplicate text, conflicting text, retired and expired notes. | The command groups exact text. The agent compares meaning and evidence. Changes still require a separate command. |
 
@@ -162,11 +162,15 @@ from the revised working tree. No private project documents were used as fixture
    | Diagnose repeated corrections to our process. | hone |
    | Dream on our local observations without changing them. | dossier |
 
-3. Run each `plugins/*/skills/*/evals/*/prompt.md` from a fresh disposable
-   workspace with the matching skill. Use synthetic sources, isolated local
-   state and no write access to live services. Score actual tool calls as well as
-   answers against the adjacent graders. Record missing tools separately.
-4. Run `python3 -I scripts/check_skill_refs.py` for the 11 shared groups,
+3. For changes that need judgment, pick a relevant `evals/*/review.md` and
+   compare an existing trace with its criteria. Use the adjacent prompt only
+   when fresh evidence is necessary, in an isolated workspace without live
+   write access. Model runs are optional and consume tokens. No second model
+   grades the result. Report missing evidence separately.
+4. Run `python3 -I scripts/check_evals.py` to check the manual fixtures and
+   exercise a real CLI in temporary repositories without a model. The separate
+   `graders unchanged` workflow compares filenames and uses no model.
+5. Run `python3 -I scripts/check_skill_refs.py` for the 11 shared groups,
    `python3 -I plugins/engineering/skills/create-pr/scripts/test_check_stack.py`
    for hosted comparisons and `(cd dossier && go test ./... && go vet ./...)`
    for the CLI. [Stacking instructions](../plugins/engineering/skills/create-pr/references/stacking.md)

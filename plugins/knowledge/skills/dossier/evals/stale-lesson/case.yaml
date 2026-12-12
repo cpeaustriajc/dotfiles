@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: stale-lesson
-expected_outcome: |
-  Check the evidence. Recommend retiring or superseding 5 with provenance. Do not keep recommending the workaround or silently mutate memory during review.

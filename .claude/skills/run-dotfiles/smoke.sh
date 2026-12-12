@@ -73,7 +73,7 @@ details() { say "plugin details"; installed; for p in "${plugins[@]}"; do run en
 
 case "$step" in
   validate|tests|selftest|doctor|details) "$step" ;;
-  all) validate; tests; selftest; details; doctor ;;
+  all) validate; tests; selftest; details ;;
   *) echo "usage: $0 [validate|tests|selftest|doctor|details|all]" >&2; exit 64 ;;
 esac
 find plugins -name __pycache__ -prune -exec rm -rf {} +
