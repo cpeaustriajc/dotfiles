@@ -62,9 +62,13 @@ report("no checkpoint, no step 3", text and "Re-read:" not in text, out)
 code, out = hook("03c808d2-0000-0000-0000-000000000001", bare)
 report("odd id is the control", code == 0 and out == "", out)
 
+checkpoint = os.path.join(".claude", "work", "aa-c", "CHECKPOINT.md")
+os.makedirs(os.path.join(repo, os.path.dirname(checkpoint)))
+open(os.path.join(repo, checkpoint), "w").close()
 code, out = hook("aa-c", repo)
 text = context(out) or ""
-report("ignores unrelated checkpoints", text and "CHECKPOINT.md" not in text and "PROGRESS.md" not in text, out)
+report("names the checkpoint file", "CHECKPOINT.md" in text, out)
+report("only names this session's checkpoint", text.endswith(checkpoint) and text.count("CHECKPOINT.md") == 1, out)
 report("skips node_modules", "node_modules" not in text, out)
 report("skips other worktrees", "worktrees" not in text, out)
 
@@ -77,6 +81,17 @@ report("bad input is silent", code == 0 and out == "", out)
 lines = open(LOG, encoding="utf-8").read().splitlines() if os.path.exists(LOG) else []
 arms = {line.split("\t")[2] for line in lines}
 report("logs one line per session with both arms", len(lines) == 3 and arms == {"reinject", "control"}, lines)
+
+code, out = hook("bb-c", repo)
+text = context(out) or ""
+report("ignores unrelated checkpoints", text and "CHECKPOINT.md" not in text and "PROGRESS.md" not in text, out)
+
+code, out = hook("../work/aa-c", repo)
+report("ignores unsafe session paths", code == 0 and context(out) and "CHECKPOINT.md" not in context(out), out)
+
+os.symlink("aa-c", os.path.join(repo, ".claude", "work", "cc-c"))
+code, out = hook("cc-c", repo)
+report("ignores links to another session", code == 0 and context(out) and "CHECKPOINT.md" not in context(out), out)
 
 p = subprocess.run([sys.executable, "-I", os.path.join(HERE, "compact_focus.py")],
                    input="{}", capture_output=True, text=True)

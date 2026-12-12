@@ -3,8 +3,8 @@
 
 Wire it in the project's .claude/settings.json (compact_reinject.settings.json has the block)
 for SessionStart with matcher "compact". It adds no facts: in the losses that led to it, the
-compaction summary already held the fact and Claude still did not act on it. It names no file
-found on disk: a search for checkpoint file names picked other tasks' stale checkpoints.
+compaction summary already held the fact and Claude still did not act on it. Only check this session's path.
+Searching by filename picked other tasks' stale checkpoints.
 
 A trial: the last hex digit of the session id picks the arm, even gets the text, odd is the
 control. Each run appends "time, session id, arm, project dir" to
@@ -14,6 +14,8 @@ machine. End the trial by setting TRIAL = False; every session then gets the tex
 import datetime
 import json
 import os
+from pathlib import Path
+import re
 import sys
 
 TRIAL = True
@@ -52,7 +54,16 @@ def run(event):
     log(session_id, which, root)
     if which != "reinject":
         return None
-    return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": TEXT}}
+    text = TEXT
+    if root and re.fullmatch(r"[A-Za-z0-9_-]+", session_id):
+        relative = Path(".claude", "work", session_id, "CHECKPOINT.md")
+        try:
+            path = Path(root).resolve() / relative
+            if path.is_file() and path.resolve() == path:
+                text += f"\n3. Re-read: {relative}"
+        except (OSError, RuntimeError):
+            pass
+    return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}}
 
 
 def main():
