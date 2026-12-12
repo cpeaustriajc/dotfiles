@@ -8,6 +8,8 @@ Use it at the start of a session that resumes work, or when you lose track of wh
 
 - For corrections to learn from, use `hone`.
 - For a recorded decision, use `dossier`.
+- For a team update, Recall also checks shared documents through `dossier`.
+  A documents-only catch-up skips session transcripts.
 
 ## Example
 
@@ -46,7 +48,7 @@ The skill then loads as `/knowledge:recall`.
 - It covers one project and 7 days unless you name more.
 - The desktop app's search does not find headless `claude -p` or eval sessions.
 - It does not resume a session. Open the cited session id for that.
-- A thread that left no branch, pull request or transcript text is not found.
+- Work without a branch, pull request or transcript may still appear in team updates.
 
 ## More
 

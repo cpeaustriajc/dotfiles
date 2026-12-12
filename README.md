@@ -122,9 +122,9 @@ only when you call it by name.
 | [scout](plugins/planning/skills/scout/README.md) | planning | Finds an idea worth building, or checks a niche, when apps are cheap to copy. It gives the best idea to `vision`. |
 | [refine](plugins/planning/skills/refine/README.md) | planning | Loops drafted tickets through fact probes and cold reads until nothing is left open, before an agent gets them. |
 | [triage](plugins/planning/skills/triage/README.md) | planning | Sets one state on an issue, for "what needs my attention" or "can an agent take this". Writes an agent brief. |
-| [dossier](plugins/knowledge/skills/dossier/README.md) | knowledge | Keeps decision and research pages where the team writes, such as a GitHub wiki, Notion, Obsidian or Confluence. |
+| [dossier](plugins/knowledge/skills/dossier/README.md) | knowledge | Recalls local project lessons and keeps decision and research pages where the team writes. |
 | [hone](plugins/knowledge/skills/hone/README.md) | knowledge | Finds your repeated corrections in the transcripts on this machine, and proposes where each lesson goes. |
-| [recall](plugins/knowledge/skills/recall/README.md) | knowledge | Gives a brief of recent work from transcripts, git and PRs. |
+| [recall](plugins/knowledge/skills/recall/README.md) | knowledge | Summarizes recent work from team documents, transcripts, Git and PRs. |
 | [painting-craft](plugins/visual/skills/painting-craft/README.md) | visual | Draws and paints in code to a gallery standard, with a screenshot review loop. It is not for UI icons, charts or diagrams. |
 
 A skill holds no harness details, no code-host or tracker details and no project facts. Where a
