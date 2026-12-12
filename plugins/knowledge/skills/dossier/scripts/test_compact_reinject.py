@@ -49,6 +49,8 @@ os.makedirs(os.path.join(repo, ".claude", "worktrees", "other"))
 open(os.path.join(repo, ".claude", "worktrees", "other", "CHECKPOINT.md"), "w").close()
 open(os.path.join(repo, ".claude", "work", "x", "CHECKPOINT.md"), "w").close()
 open(os.path.join(repo, "node_modules", "pkg", "PROGRESS.md"), "w").close()
+os.makedirs(os.path.join(repo, ".tmp", "other-task"))
+open(os.path.join(repo, ".tmp", "other-task", "CHECKPOINT.md"), "w").close()
 bare = os.path.join(tmp, "bare")
 os.makedirs(bare)
 
@@ -62,7 +64,7 @@ report("odd id is the control", code == 0 and out == "", out)
 
 code, out = hook("aa-c", repo)
 text = context(out) or ""
-report("names the checkpoint file", "CHECKPOINT.md" in text, out)
+report("ignores unrelated checkpoints", text and "CHECKPOINT.md" not in text and "PROGRESS.md" not in text, out)
 report("skips node_modules", "node_modules" not in text, out)
 report("skips other worktrees", "worktrees" not in text, out)
 

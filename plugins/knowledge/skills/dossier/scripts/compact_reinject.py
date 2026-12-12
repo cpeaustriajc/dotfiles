@@ -3,7 +3,8 @@
 
 Wire it in the project's .claude/settings.json (compact_reinject.settings.json has the block)
 for SessionStart with matcher "compact". It adds no facts: in the losses that led to it, the
-compaction summary already held the fact and Claude still did not act on it.
+compaction summary already held the fact and Claude still did not act on it. It names no file
+found on disk: a search for checkpoint file names picked other tasks' stale checkpoints.
 
 A trial: the last hex digit of the session id picks the arm, even gets the text, odd is the
 control. Each run appends "time, session id, arm, project dir" to
@@ -16,8 +17,6 @@ import os
 import sys
 
 TRIAL = True
-KEEP = ("CHECKPOINT.md", "PROGRESS.md", "progress.md")
-SKIP = {".git", "node_modules", "worktrees"}
 TEXT = (
     "A compaction just ran. Before your next action:\n"
     "1. Find the user's newest request and steer in the summary, in their words, and act on "
@@ -31,21 +30,6 @@ def arm(session_id):
     if not TRIAL:
         return "reinject"
     return "reinject" if session_id[-1:].lower() in "02468ace" else "control"
-
-
-def kept_files(root, depth=4, limit=3):
-    """Checkpoint files under root, at most `depth` folders down, in sorted walk order. Skips
-    other worktrees, whose files belong to other sessions."""
-    found = []
-    base = root.rstrip(os.sep).count(os.sep)
-    for path, dirs, files in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP)
-        if path.count(os.sep) - base >= depth:
-            dirs[:] = []
-        found += [os.path.join(path, f) for f in sorted(files) if f in KEEP]
-        if len(found) >= limit:
-            break
-    return found[:limit]
 
 
 def log(session_id, which, root):
@@ -68,11 +52,7 @@ def run(event):
     log(session_id, which, root)
     if which != "reinject":
         return None
-    text = TEXT
-    files = kept_files(root) if root and os.path.isdir(root) else []
-    if files:
-        text += "\n3. Re-read: " + " ".join(files)
-    return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}}
+    return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": TEXT}}
 
 
 def main():
