@@ -30,6 +30,7 @@ class Guidance(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
         self.files = {p: 'short' for p in g.SOURCES}
+        self.files[g.DEFAULTS] = 'model = "example"'
         self.event = dict(hook_event_name='Stop', cwd=str(self.root), session_id='a')
         self.write()
         self.enterContext(contextlib.chdir(self.root))
@@ -43,8 +44,12 @@ class Guidance(unittest.TestCase):
     def test_budget_and_scope(self):
         self.assertEqual(g.check(self.files), [])
         for name, value in [('AGENTS.md', 'a'*1201), ('home/agents.md', 'b'*3201),
-                            ('home/codex/codex.md', ''), ('.claude/rules/test.md', 'unscoped')]:
+                            ('home/codex/config.toml', ''), ('.claude/rules/test.md', 'unscoped')]:
             self.assertTrue(g.check({**self.files, name: value}), name)
+
+    def test_private_state(self):
+        for value in ('[projects."/tmp/example"]', '[hooks.state]', 'projects = {}', 'broken ='):
+            self.assertTrue(g.check({**self.files, g.DEFAULTS: value}))
 
     def test_policy_and_listing(self):
         skill = 'plugins/test/skills/example/'
@@ -100,7 +105,7 @@ class Guidance(unittest.TestCase):
             return subprocess.run(['bash', SELECT, base], capture_output=True, text=True)
         self.assertIn('no changes', select().stdout)
         self.assertEqual(select('missing').returncode, 2)
-        for path in ['AGENTS.md', 'home/codex/codex.md', '.claude/rules/home.md']:
+        for path in ['AGENTS.md', 'home/codex/config.toml', '.claude/rules/home.md']:
             p = Path(path)
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text('changed')

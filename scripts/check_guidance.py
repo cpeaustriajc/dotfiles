@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tomllib
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_skills import MAX_SKILL_TOKENS, TARGET_ALWAYS_ON, description, tokens
@@ -15,12 +16,13 @@ from check_typed_skills import POLICY, TYPED, frontmatter
 # Local regression budgets, in the same four-character units as check_skills.py.
 COMMON = ('home/agents.md',)
 CLAUDE = COMMON + ('home/claude/claude-code.md', 'home/claude/output-styles/lucid.md')
-CODEX = COMMON + ('home/codex/codex.md',)
+CODEX = COMMON
 PROFILES = {'Claude': CLAUDE, 'Codex': CODEX}
 PROJECT = 'AGENTS.md'
 PATTERNS = ('plugins/*/skills/*/SKILL.md', 'plugins/*/skills/*/agents/openai.yaml',
             '.claude/rules/*.md', '.claude/skills/*/SKILL.md')
-SOURCES = set(CLAUDE + CODEX + (PROJECT,))
+DEFAULTS = 'home/codex/config.toml'
+SOURCES = set(CLAUDE + CODEX + (PROJECT, DEFAULTS))
 
 
 def check(files):
@@ -28,6 +30,12 @@ def check(files):
     for name in sorted(SOURCES):
         if not files.get(name, '').strip():
             errors.append(f'{name}: missing or empty guidance')
+    try:
+        config = tomllib.loads(files.get(DEFAULTS, ''))
+        if 'projects' in config or 'state' in config.get('hooks', {}):
+            errors.append('Keep project trust and hook approvals in the local Codex config')
+    except (tomllib.TOMLDecodeError, TypeError):
+        errors.append('Invalid Codex defaults')
     for profile, paths in PROFILES.items():
         text = '\n'.join(files.get(p, '') for p in paths)
         if tokens(text) > 800:

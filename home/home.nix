@@ -68,9 +68,7 @@ in
     # claude_work (CLAUDE_CONFIG_DIR=~/.claude.work) gets the same rules; hooks and status line
     # stay in ~/.claude and claude/settings.work.json points at them.
     ".claude.work/CLAUDE.md".text = builtins.readFile ./agents.md + "\n" + builtins.readFile ./claude/claude-code.md;
-    ".codex/AGENTS.md".text = builtins.readFile ./agents.md + "\n" + builtins.readFile ./codex/codex.md;
-    # Codex writes config.toml itself (trust, notices); it writes to the link target, so the link stays.
-    ".codex/config.toml".source = link "codex/config.toml";
+    ".codex/AGENTS.md".text = builtins.readFile ./agents.md;
 
     ".claude/prompting.md".source = link "claude/prompting.md";
     ".claude/statusline-command.sh".source = link "claude/statusline-command.sh";
@@ -105,6 +103,14 @@ in
     ".config/gh/config.yml".source = link "config/gh/config.yml";
     ".config/mise/config.toml".source = link "config/mise/config.toml";
   };
+
+  # Codex writes private project paths to this file. Seed a local copy only once.
+  home.activation.codexDefaults = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    target="$HOME/.codex/config.toml"
+    if [ ! -e "$target" ] && [ ! -L "$target" ]; then
+      run install -m 600 ${./codex/config.toml} "$target"
+    fi
+  '';
 
   # Append our own command once. Keep positions of existing Codex hooks (trust is indexed).
   home.activation.agentHooks = lib.hm.dag.entryAfter [ "claudeSettings" "linkGeneration" ] ''
