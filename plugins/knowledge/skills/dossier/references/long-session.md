@@ -38,8 +38,11 @@ skip it and say so. A session that loads no repository hooks still gets piece 2.
 
 - In two losses after compaction, the summary held the fact and the next turn did not act on
   it, so the pieces point at the summary's newest steer instead of adding facts.
-- The hook is a trial: it logs which half of the sessions got its text. Compare corrections
-  after compaction per half before keeping it.
+- The hook is a trial: it logs which half of the sessions got its text. The small, uneven sample showed
+  no clear improvement.
+- The hook checks only `.claude/work/<session-id>/CHECKPOINT.md` for the current
+  session. Missing files and symlinks leave the reminder unchanged. Searching the
+  project by filename picked other tasks' stale checkpoints.
 - A `# Compact instructions` section was applied in 0 of 354 compactions
   (`anthropics/claude-code#89797`) and in 0 of 3 tests on 2026-11-19. The hook before
   compaction reached the summary in 3 of 3, auto-compaction included.
