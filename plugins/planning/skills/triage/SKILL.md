@@ -1,9 +1,8 @@
 ---
 name: triage
 description: >
-  This skill should be used when the user says "triage #42", "what needs my attention", "can an
-  agent take this", "move #42 to ready-for-agent" or "write an agent brief". It sets one state and
-  a brief. Design questions: grill.
+  This skill should be used to prioritize issues, set readiness, decide who can take a ticket or
+  write an agent brief. For design questions see grill.
 ---
 
 Give each issue or PR one state and one category (`bug`, `enhancement`):

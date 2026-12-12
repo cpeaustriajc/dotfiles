@@ -1,9 +1,8 @@
 ---
 name: recall
 description: >
-  This skill should be used when the user says "recall", "where was I", "catch me up", "what did
-  we do last week", "what's in flight" or "pick up where we left off". It briefs recent work from
-  transcripts, git and PRs.
+  This skill should be used to catch up, resume work or find recent decisions and work in flight
+  from transcripts, Git and PRs.
 ---
 
 Find where this harness keeps session transcripts and whether it has a transcript search; use

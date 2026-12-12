@@ -1,9 +1,8 @@
 ---
 name: grill
 description: >
-  This skill should be used when the user says "grill me", "ask me questions first", "stress-test
-  this", "poke holes in this" or "plan and ask me" about a change. A product idea, or whether it
-  is worth building, goes to vision.
+  This skill should be used to grill, question or stress-test a proposed change before planning.
+  For product viability see vision.
 ---
 
 Facts are your job, decisions are mine. Ask with the harness's question tool.

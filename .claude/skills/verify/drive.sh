@@ -9,9 +9,14 @@ cd "$(git rev-parse --show-toplevel)"
 dir="${1:-${TMPDIR:-/tmp}/claude-verify-$(basename "$PWD")}/$(git rev-parse --short HEAD)"
 mkdir -p "$dir"
 rows=()
-while IFS= read -r row; do [[ "$row" == *$'\t'* ]] && rows+=("$row"); done
+empty=false
+while IFS= read -r row; do [[ "$row" == "no changes against "* ]] && empty=true; [[ "$row" == *$'\t'* ]] && rows+=("$row"); done
 total=${#rows[@]}
-(( total )) || { echo "no features selected"; exit 0; }
+if (( ! total )); then
+  if $empty; then echo "no changes"; exit 0; fi
+  echo "BLOCKED: no verification rows"
+  exit 2
+fi
 
 # A fresh clone each run, so no earlier file sets the floor. It shares objects with this repo and
 # writes nothing into its .git.
@@ -29,8 +34,9 @@ worst=0 i=0 lines=()
 for row in "${rows[@]}"; do
   i=$((i + 1)) feature="${row%%$'\t'*}" cmd="${row#*$'\t'}"
   log="$dir/${feature// /-}.log" base_log="$dir/${feature// /-}.base.log" start=$SECONDS
-  bash -c "$cmd" < /dev/null 2>&1 | tee "$log"
-  status=${PIPESTATUS[0]}
+  # Keep full evidence on disk. Stream only summaries and short failure excerpts.
+  bash -c "$cmd" < /dev/null > "$log" 2>&1
+  status=$?
   args=("$status" "$log")
   if [[ -n "$base_dir" ]]; then
     (cd "$base_dir" && bash -c "$cmd" < /dev/null > "$base_log" 2>&1)
@@ -38,6 +44,10 @@ for row in "${rows[@]}"; do
   fi
   result="$(python3 -I "$here/results.py" "${args[@]}")"; code=$?
   (( code > 2 )) && { result="NOT VERIFIED: results.py exit $code"; code=1; }
+  if (( code )); then
+    grep -E '^(FAILED:|FAIL |BLOCKED:|ERROR:)' "$log" | head -8 | cut -c1-240
+    tail -4 "$log" | cut -c1-240
+  fi
   mark="✔"; (( code )) && mark="✘"
   echo "[$i/$total] $mark $feature ($((SECONDS - start))s) $result" | tee -a "$log"
   word="${result%%:*}" why="${result#*: }"

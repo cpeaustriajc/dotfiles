@@ -1,10 +1,8 @@
 ---
 name: dossier
 description: >
-  This skill should be used when the user says "note that down as a decision", "what did we decide
-  about X", "supersede that decision", "record this research" or "set up this project". It keeps
-  the project's dossier: decision and research pages in the team's wiki or Notion, and what a
-  long session needs after compaction. Agent rules: the instruction file.
+  This skill should be used to record, find or supersede decisions, save research or set up
+  project knowledge in a wiki or Notion. Covers long-session continuity.
 ---
 
 Decision log and research pages live where the team writes, not in the code repo (an existing

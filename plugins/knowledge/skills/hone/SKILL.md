@@ -1,9 +1,8 @@
 ---
 name: hone
 description: >
-  This skill should be used when the user says "hone", "what do I keep correcting", "reflect" or
-  "learn from my sessions", or asks why the agent keeps doing X. It mines transcripts for repeated
-  corrections. Not for one instruction-file edit.
+  This skill should be used to learn from repeated corrections, reflect on sessions or diagnose
+  recurring agent mistakes. Excludes one-off edits.
 ---
 
 A correction I made twice is a missing mechanism: propose its cheapest durable fix. On a code host, read a PR's inline review comments too: the conversation view leaves them out.

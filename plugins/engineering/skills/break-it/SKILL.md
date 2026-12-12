@@ -1,9 +1,8 @@
 ---
 name: break-it
 description: >
-  This skill should be used when the user says "break it", "try to break this", "monkey test",
-  "bug bash", "dogfood" or "QA this like a user", or after a flow change. It drives the app as a
-  careless user. Visual sign-off: ui-polish.
+  This skill should be used for dogfooding, bug bashes, monkey tests or QA after flow changes.
+  Exercises the app like a careless user. For visual sign-off see ui-polish.
 ---
 
 Act as users who don't read, don't wait and don't do what the designer pictured. Report only.

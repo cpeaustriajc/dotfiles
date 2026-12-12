@@ -1,11 +1,8 @@
 ---
 name: scout
 description: >
-  This skill should be used when the user says "find me an idea", "what should I build", "is there
-  a SaaS in this", "scout this niche", or asks what is still worth building when apps are cheap to
-  copy. It runs afternoon methods for finding demand, filters candidates for what a clone can't
-  take, and hands the best one to vision. Not for grilling an idea the user already has; that is
-  vision.
+  This skill should be used to find product ideas, scout a niche or assess unmet demand and
+  defensibility. For an existing idea see vision.
 ---
 
 Ideas fail four ways: a model lab ships it, nobody pays, a clone with an audience reaches the

@@ -1,10 +1,7 @@
 ---
 name: implement
 description: >
-  This skill should be used when the user types "/implement" with a ticket or a spec. It builds
-  one ready ticket without supervision: it gets the ticket from the tracker, trusts its answers,
-  builds it in checked slices, runs review-loop on the commits and opens a PR that closes it.
-  With a spec or several tickets, it starts one parallel worker per ready ticket.
+  This skill should be used when the user types /implement with tickets or a spec to build ready slices, review them and open a PR.
 disable-model-invocation: true
 argument-hint: "<ticket | spec> [commit | pr | ready | merged]"
 ---

@@ -5,11 +5,17 @@ This page says which model does what in this stack. It draws on my Claude Code t
 dated by the models they name. T3 Code is retired, so GPT work now runs in Codex directly and the
 T3 counts below are history.
 
+## Codex default
+
+[Codex configuration](../home/codex/config.toml) selects GPT-6.3 Astra at low effort.
+Use the configured default for routine Codex work. The older delegation counts below
+describe past use. They do not compare Astra 6.3 with Sol for review.
+
 ## Who does what
 
 ```
             implement            review                 scout / research
- Codex      GPT-6 luna (Codex) ──▶ Codex · GPT-6.1 sol ──▶ fix ──▶ merge
+ Codex      Configured default ──▶ Codex · GPT-6.1 sol ──▶ fix ──▶ merge
             Opus 5.5 (main)      on every PR
  no Codex   Opus 5.5 (main)  ──▶ review-loop: Claude code review (no GPT sub)
  any day    builder by task: mechanical Haiku 5.5 · specced Sonnet 5.5 · design Opus 5.5
@@ -25,7 +31,7 @@ T3 counts below are history.
 | Haiku 5.5 | swarms, scouts, mechanical builds | "Make sure the swarms are haiku 5.5 trust in that model" (Oct 10); 5.9k turns in October alone |
 | GPT-6 luna | bulk implementation, the only GPT model on fast mode | 116 of 194 delegations while T3 Code was in use |
 | GPT-6 / 6.1 sol | the reviewer, at high effort; some implementation | 14 review delegations, 36 builds |
-| GPT-6 astra | not used for routine work; no fast mode | "no fast mode on gpt 6 or 6.1 sol, especially astra" |
+| GPT-6 astra | historically reserved for exceptional work | "no fast mode on gpt 6 or 6.1 sol, especially astra" |
 
 ## Cross-vendor review is the one constant
 
@@ -41,14 +47,15 @@ falls back to `review-loop` with Claude code review.
 | Task | Model |
 |---|---|
 | Plan, spec, decide | Opus 5.5 (main session), with Fable 5.2 as advisor; a Fable session only to coordinate a planned orchestration |
-| Mechanical code | Haiku 5.5 builder, or GPT-6 luna with Codex |
+| Mechanical code | Haiku 5.5 builder, or the Codex default |
 | Specced code | Sonnet 5.5 builder |
 | Code that needs design calls | Opus 5.5 builder |
 | Find files and call sites | Haiku 5.5 (Explore) |
 | Read the web and weigh sources | Sonnet 5.5 (researcher) |
 | Final PR review | GPT-6.1 sol with Codex; Claude-only `review-loop` otherwise |
 
-Split a task that proves bigger than its brief. Do not move it to a bigger model.
+Split independent tasks when they outgrow the brief. Increase effort or choose a stronger
+model when the work needs deeper reasoning. The profiles leave explicit choices available.
 
 Subagents run at `medium` effort (`CLAUDE_CODE_SUBAGENT_EFFORT`); an adapter asks for `high` only
 where the job needs it. Failure: `high` on every subagent cost about 1.4× for a
@@ -78,9 +85,8 @@ session (see below). Evidence:
 - Prices per million tokens, input/output (platform.claude.com/docs/en/about-claude/pricing):
   Haiku 5.5 $0.10/$0.50 for a prompt up to 100,000 tokens and $0.50/$2.50 over it; Sonnet 5.5
   $2/$10; Opus 5.5 $4/$20; Fable 5.2 $8/$40. The page says "A request's prompt length counts all of
-  its input tokens, including cache reads and cache writes." `autoCompactWindow: 100000` for
-  claude-haiku-5-5 in `home/claude/settings.shared.json` keeps a Haiku request in the lower tier, so
-  Haiku gets jobs that fit in one pass.
+  its input tokens, including cache reads and cache writes." The current [personal settings](../home/claude/settings.shared.json)
+  set the compaction window per model. Check the active settings before estimating cost.
 - SWE-Bench Pro at max effort (each system card, Table 8.1.A): Haiku 5.5 64.8, Sonnet 5.5 81.3,
   Opus 5.5 89.9, Fable 5.2 93.0.
 - Terminal-Bench 4.0: Haiku 5.5 39.2, Sonnet 5.5 70.6, Opus 5.5 66.4. Sonnet and Opus are within

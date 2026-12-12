@@ -1,10 +1,7 @@
 ---
 name: microinteraction
 description: >
-  This skill should be used when the user types "/microinteraction" with an area of a web UI. It
-  searches the area for places that don't animate but should, rejects everything that shouldn't,
-  plays each proposal inline on a stand-in copy of the element with its exact values, and waits
-  for the owner to pick. It builds nothing.
+  This skill should be used when the user types /microinteraction to preview motion ideas for a UI area and pick one before implementation.
 disable-model-invocation: true
 argument-hint: "<area: a page, view, component or path>"
 ---
