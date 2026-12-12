@@ -77,4 +77,5 @@ SKY_CUA_SERVICE_PATH = "/Users/cj/.codex/computer-use/Codex Computer Use.app"
 CODEX_CLI_PATH = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
 
 [features]
+memories = true
 hooks = true
