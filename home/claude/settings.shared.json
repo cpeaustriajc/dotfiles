@@ -16,14 +16,7 @@
     "pr": "",
     "sessionUrl": false
   },
-  "model": "opus",
-  "fallbackModel": [
-    "opus",
-    "sonnet"
-  ],
-  "effortLevel": "medium",
   "permissions": {
     "blockWritesOutsideWorkingDirectories": true
-  },
-  "autoMemoryEnabled": true
+  }
 }

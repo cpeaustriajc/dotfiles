@@ -155,16 +155,21 @@ in
   # claude/settings.work.json into ~/.claude.work (claude_work). They replace the live values.
   # Under "permissions" only the listed sub-keys replace, so the live allow and deny lists stay.
   # Every other live key keeps its value and its place. A new key goes at the end.
+  # Argument 3 is retired keys, deleted only while the live value matches, so a value set on the
+  # machine later stays.
   home.activation.claudeSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     sync_settings() {
-      shared="$1" dir="$2"
+      shared="$1" dir="$2" retired="$3"
       live="$dir/settings.json"
       src=/dev/null
       [ -f "$live" ] && src="$live"
       tmp="$(mktemp)"
-      ${pkgs.jq}/bin/jq -n --slurpfile shared "$shared" '
+      ${pkgs.jq}/bin/jq -n --slurpfile shared "$shared" --argjson retired "$retired" '
         $shared[0] as $s
-        | reduce ($s | keys[]) as $k (first(inputs) // {};
+        | (first(inputs) // {})
+        | with_entries(select(.key as $k | .value as $v
+            | ($retired | has($k)) and $retired[$k] == $v | not))
+        | reduce ($s | keys[]) as $k (.;
             .[$k] = if $k == "permissions" then (.permissions // {}) * $s.permissions else $s[$k] end)
       ' "$src" > "$tmp"
       if ! cmp -s "$tmp" "$live"; then
@@ -174,7 +179,8 @@ in
       fi
       rm -f "$tmp"
     }
-    sync_settings ${./claude/settings.shared.json} "$HOME/.claude"
-    sync_settings ${./claude/settings.work.json} "$HOME/.claude.work"
+    sync_settings ${./claude/settings.shared.json} "$HOME/.claude" \
+      '{"autoMemoryEnabled":true,"effortLevel":"medium","fallbackModel":["opus","sonnet"]}'
+    sync_settings ${./claude/settings.work.json} "$HOME/.claude.work" '{}'
   '';
 }
