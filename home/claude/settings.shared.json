@@ -25,6 +25,5 @@
   "permissions": {
     "blockWritesOutsideWorkingDirectories": true
   },
-  "outputStyle": "Lucid",
   "autoMemoryEnabled": true
 }
