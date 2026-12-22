@@ -1,18 +1,9 @@
 #!/usr/bin/env bash
-# Claude Code status line.
-#
-#   row 1  place, branch, PR, ports, agent, output style, vim mode
-#   row 2  model, context bar, cache hit rate, session time
-#   row 3  5-hour rate limit
-#   row 4  weekly rate limit
-#
-# Each show_* function adds segments; the layout section turns them into rows.
-# The host cuts rows at the terminal width, so when space is short the layout
-# drops segments itself, highest priority number first.
+# The host truncates rows at terminal width, so the layout drops segments first.
 #
 # Runs on macOS bash 3.2: no associative arrays, mapfile or ${x,,}.
 
-# Character-based ${#var} and substrings, for the bars.
+# Without a UTF-8 locale, ${#var} counts bytes and the bars misalign.
 [ -n "${LC_ALL:-}" ] || export LC_ALL=en_US.UTF-8
 
 input=$(cat)
@@ -23,9 +14,7 @@ cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/claude-statusline"
 mkdir -p "$cache_dir" 2>/dev/null
 now=$(date +%s)
 
-# --- Payload ---------------------------------------------------------------
-# One jq call sets every variable. worktree, pr, effort, fast_mode and
-# rate_limits are present only when they apply; resets_at is epoch seconds.
+# worktree, pr, effort, fast_mode, rate_limits may be absent; `text` keeps them empty.
 eval "$(printf '%s' "$input" | jq -r '
   def text: if . == null then "" else tostring end;
   (.context_window // {}) as $ctx | ($ctx.current_usage // {}) as $usage |
@@ -58,13 +47,11 @@ eval "$(printf '%s' "$input" | jq -r '
 case "$cwd" in [A-Za-z]:[\\/]*) cwd=${cwd//\\//} ;; esac
 case "$worktree_origin" in [A-Za-z]:[\\/]*) worktree_origin=${worktree_origin//\\//} ;; esac
 
-# --- Colours ---------------------------------------------------------------
 esc=$'\033'
 red="${esc}[31m" green="${esc}[32m" yellow="${esc}[33m" blue="${esc}[34m"
 magenta="${esc}[35m" cyan="${esc}[36m"
 bold="${esc}[1m" dim="${esc}[2m" reset="${esc}[0m"
 
-# --- Terminal width --------------------------------------------------------
 # 0 means unknown (no tty): render in full and let the host cut.
 cols=0
 if [ -n "${COLUMNS:-}" ] && [ "$COLUMNS" -gt 0 ] 2>/dev/null; then
@@ -80,18 +67,16 @@ elif [ "$cols" -gt 0 ] && [ "$cols" -lt 140 ]; then
   place_max=14 branch_max=40 bar_width=10
 fi
 
-# --- Helpers ---------------------------------------------------------------
-# Whole part of a number, or 0 for anything else.
+# Returns 0 for non-numbers, so arithmetic on the result never fails.
 int() { local n=${1%%.*}; [ -n "$n" ] && [ "$n" -eq "$n" ] 2>/dev/null && echo "$n" || echo 0; }
 
-# 46038 -> 46k, 1000000 -> 1M
 short_count() {
   if [ "$1" -ge 1000000 ]; then echo "$(( $1 / 1000000 ))M"
   elif [ "$1" -ge 1000 ]; then echo "$(( $1 / 1000 ))k"
   else echo "$1"; fi
 }
 
-# 400k -> 400000, 1M -> 1000000; "auto" and other words -> 0
+# "auto" and other non-numbers become 0: no explicit window.
 token_count() {
   case "$1" in
     *[kK]) echo $(( $(int "${1%?}") * 1000 )) ;;
@@ -100,16 +85,14 @@ token_count() {
   esac
 }
 
-# 5400 -> 1h30m, 540 -> 9m
 duration() {
   if [ "$1" -ge 3600 ]; then printf '%dh%02dm' $(( $1 / 3600 )) $(( $1 % 3600 / 60 ))
   else printf '%dm' $(( $1 / 60 )); fi
 }
 
-# clock <epoch> <strftime format>: BSD date first, then GNU
+# GNU's date -r reads a file, not an epoch, so BSD goes first.
 clock() { date -r "$1" "+$2" 2>/dev/null || date -d "@$1" "+$2" 2>/dev/null; }
 
-# shorten <text> <max>
 shorten() {
   local head
   if [ "${#1}" -le "$2" ]; then printf '%s' "$1"; return; fi
@@ -117,28 +100,23 @@ shorten() {
   printf '%s…' "${head%"${head##*[![:space:]]}"}"
 }
 
-# "fix/a-b", "fix+a-b" and "worktree-fix-a-b" all become "fix-a-b".
+# Drop the worktree- prefix, or a worktree name never matches its branch.
 slug() { local s; s=$(printf '%s' "$1" | tr 'A-Z/+_.' 'a-z----'); printf '%s' "${s#worktree-}"; }
 
-# Same colours the /effort slider uses for "max".
 rainbow() {
   local ramp=(31 91 33 32 36 34 35) i
   for (( i = 0; i < ${#1}; i++ )); do printf '%s' "${esc}[1;${ramp[i % 7]}m${1:i:1}"; done
   printf '%s' "$reset"
 }
 
-# --- Cache -----------------------------------------------------------------
 cache_path() { printf '%s/%s-%s' "$cache_dir" "$1" "$(printf '%s' "$2" | cksum | tr ' ' '-')"; }
 
 # GNU stat first: there, `stat -f` can succeed with unrelated output.
 mtime() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null || echo 0; }
 
-# fresh <file> <max age in seconds>
 fresh() { [ -f "$1" ] && [ $(( now - $(mtime "$1") )) -lt "$2" ]; }
 
-# refresh_in_background <file> <function>: the function writes the file.
-# mkdir makes an atomic lock; one older than 60s was left by a crash.
-# Never call this inside $( ), which would wait for the job.
+# Never call inside $( ): it waits on the job. Locks over 60s old are stale.
 refresh_in_background() {
   local lock="$1.lock"
   if [ -d "$lock" ] && [ $(( now - $(mtime "$lock") )) -gt 60 ]; then rmdir "$lock" 2>/dev/null; fi
@@ -154,14 +132,10 @@ run_timeout() {
   else "$@"; fi
 }
 
-# --- Segments --------------------------------------------------------------
 seg_row=() seg_priority=() seg_col=() seg_text=()
 
-# add <row> <priority> <column> <text>: priority 1 is kept longest
 add() { seg_row+=("$1"); seg_priority+=("$2"); seg_col+=("$3"); seg_text+=("$4"); }
 
-# --- Row 1: where am I -----------------------------------------------------
-# Sets repo_root, git_head, git_oid, git_ahead, git_behind and git_dirty.
 read_git() {
   repo_root='' git_head='' git_oid='' git_ahead=0 git_behind=0 git_dirty=0
   command -v git >/dev/null 2>&1 || return
@@ -277,8 +251,6 @@ show_pr() {
   esac
 }
 
-# Writes the ports that processes running inside $ports_root listen on,
-# leaving out Claude itself.
 fetch_ports() {
   local tmp="$1.$$" pids
   lsof -nP -iTCP -sTCP:LISTEN -Fpn 2>/dev/null \
@@ -321,7 +293,6 @@ show_modes() {
   esac
 }
 
-# --- Row 2: model and context ----------------------------------------------
 show_model() {
   local label=$model_name level=
   [ -n "$model_name" ] || return
@@ -336,8 +307,7 @@ show_model() {
   add 2 1 1 "$label"
 }
 
-# The auto-compact window saved in settings: per model first, then for all.
-# Model keys may leave out a [1m] suffix or a date.
+# Model keys may omit the [1m] suffix or date, so try each form.
 saved_compact_window() {
   jq -r --arg id "$model_id" '
     ($id | sub("\\[.*"; "")) as $name | ($name | sub("-[0-9]{8}$"; "")) as $undated
@@ -356,9 +326,7 @@ matches_payload() {
   [ "${diff#-}" -le 1 ]
 }
 
-# Prints the window that context use counts against. The payload carries only the
-# model's full window, but its used_percentage is of the auto-compact window
-# (since 2.1.336). So take the configured window and check it against that.
+# used_percentage is of the auto-compact window (since 2.1.336), not the full one.
 context_window() {
   local auto_window=400000 # what /autocompact shows for "auto"
   local full window
@@ -369,8 +337,8 @@ context_window() {
   [ "$window" -le "$full" ] || window=$full
 
   if matches_payload "$window"; then echo "$window"
-  elif matches_payload "$full"; then echo "$full" # auto-compact is off
-  else echo $(( context_tokens * 100 / $(int "$context_pct") )); fi # set elsewhere: estimate
+  elif matches_payload "$full"; then echo "$full"
+  else echo $(( context_tokens * 100 / $(int "$context_pct") )); fi
 }
 
 show_context() {
@@ -402,7 +370,6 @@ show_context() {
   add 2 1 2 "${color}${full_bar:0:filled}${reset}${dim}${empty_bar:0:bar_width - filled}${reset} ${usage}"
 }
 
-# How much of the last request came from the prompt cache.
 show_cache_hits() {
   local pct color=
   [ "$context_tokens" -gt 0 ] || return
@@ -416,7 +383,6 @@ show_session_time() {
   [ "$ms" -gt 0 ] && add 2 3 3 "${dim}$(duration $(( ms / 1000 )))${reset}"
 }
 
-# Warns when the always-loaded instruction files are too large.
 show_instruction_size() {
   local limit=150000 root=${repo_root:-$cwd} file chars
   [ -n "$root" ] || return
@@ -431,9 +397,6 @@ show_instruction_size() {
   [ "$chars" -gt "$limit" ] && add 2 1 3 "${red}instr $(( chars / 1000 ))k/$(( limit / 1000 ))k${reset}"
 }
 
-# --- Rows 3 and 4: rate limits ---------------------------------------------
-# rate_gauge <used %> <tick position or -1> <colour>
-# The tick marks how far through the limit's time window we are.
 rate_gauge() {
   local filled=$(( ($1 * bar_width + 50) / 100 )) tick=$2 color=$3 i
   local full='━' empty='─' mark='│'
@@ -445,24 +408,18 @@ rate_gauge() {
   done
 }
 
-# rate_clock <five_hour|week> <epoch>
 rate_clock() {
   local t
   if [ "$1" = week ]; then t=$(clock "$2" '%a %l:%M %p'); printf '%s' "${t/  / }"
   else t=$(clock "$2" '%l:%M %p'); printf '%s' "${t# }"; fi
 }
 
-# show_rate_limit <five_hour|week> <used %> <resets at>
-#
-# Projects when the limit runs out at the current pace. Yellow: before the
-# reset. Red: well before it (red_gap), before it with 90% used, or already out.
 show_rate_limit() {
   local kind=$1 used reset_at=0 row label length min_elapsed red_gap
   local started=0 elapsed=-1 left=0 tick=-1 color= on_pace= runs_out= when
   [ -n "$2" ] || return
   used=$(int "$(printf '%.0f' "$2" 2>/dev/null)")
   reset_at=$(int "$3")
-  # min_elapsed: too early in the window to project anything.
   if [ "$kind" = week ]; then row=4 label="week" length=604800 min_elapsed=43200 red_gap=86400
   else row=3 label="5-hour" length=18000 min_elapsed=1800 red_gap=1800; fi
 
@@ -502,10 +459,8 @@ show_rate_limit() {
   add "$row" 1 3 "${color}${when}${reset}"
 }
 
-# --- Layout ----------------------------------------------------------------
 # These return through a variable: they run often, and $( ) would fork.
 
-# Sets WIDTH to the visible width of <text>, ignoring colour codes.
 measure() {
   local rest=$1 plain=
   while [[ $rest == *"$esc"* ]]; do plain+=${rest%%"$esc"*}; rest=${rest#*"$esc"}; rest=${rest#*m}; done
@@ -513,7 +468,6 @@ measure() {
   WIDTH=${#plain}
 }
 
-# join_segments <row> <column or any> <max priority>: sets JOINED
 join_segments() {
   local i
   JOINED=
@@ -525,11 +479,9 @@ join_segments() {
   done
 }
 
-# fits <width>: leaves the host a small margin
+# Keep 2 columns spare so the host does not cut the row.
 fits() { [ "$cols" -le 20 ] || [ "$1" -le $(( cols - 2 )) ]; }
 
-# layout_aligned <max priority>: sets ROWS with columns lined up across rows.
-# Fails when the result is too wide.
 layout_aligned() {
   local row col line total=0 pad cells=() cell_widths=() col_widths=(0 0 0 0)
   for col in 1 2 3; do
@@ -539,7 +491,6 @@ layout_aligned() {
       cell_widths[row * 4 + col]=$WIDTH
       [ "$WIDTH" -gt "${col_widths[col]}" ] && col_widths[col]=$WIDTH
     done
-    # A column that is empty in every row takes no space.
     [ "${col_widths[col]}" -gt 0 ] && total=$(( total + (total > 0 ? ${#gap} : 0) + col_widths[col] ))
   done
   fits "$total" || return 1
@@ -555,7 +506,6 @@ layout_aligned() {
   done
 }
 
-# Sets ROWS without alignment; each row drops only what it must.
 layout_packed() {
   local row max
   for row in 1 2 3 4; do
@@ -567,7 +517,6 @@ layout_packed() {
   done
 }
 
-# --- Main ------------------------------------------------------------------
 read_git
 show_place
 show_branch
