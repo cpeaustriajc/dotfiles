@@ -93,6 +93,8 @@ from `~/.claude`. `claude_work` also gets the same `CLAUDE.md`.
 
 - At each switch, each shared key replaces its live value. Under `permissions`, only the shared
   sub-keys replace their live values, so the live `allow` and `deny` lists stay.
+- A key removed from the source file stays in the live file. To delete it there, add it with its
+  old value to the third `sync_settings` argument in `home.nix`. A live key with another value stays.
 - To keep a change that Claude Code made to a shared key, run `claude/settings-capture.sh`. The
   script copies the live values of the shared keys into `settings.shared.json`.
 - At session start, the `settings-drift.sh` hook prints one line if a shared key differs from
