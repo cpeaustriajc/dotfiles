@@ -1,7 +1,8 @@
 # Models
 
 This page says which model does what in this stack. It draws on my Claude Code transcripts
-(July–October 2026), T3 Code delegations and Codex reviews on GitHub. Re-check when a new model ships or a tool changes; the picks below are
+(July–October 2026), T3 Code delegations, Codex reviews on GitHub, and vendor docs checked
+2026-12-22. Re-check when a new model ships or a tool changes; the picks below are
 dated by the models they name. T3 Code is retired, so GPT work now runs in Codex directly and the
 T3 counts below are history.
 
@@ -14,15 +15,29 @@ describe past use. They do not compare Astra 6.3 with Sol for review.
 ## Who does what
 
 ```
-            implement            review                 scout / research
- Codex      Configured default ──▶ Codex · GPT-6.1 sol ──▶ fix ──▶ merge
-            Opus 5.5 (main)      on every PR
- no Codex   Opus 5.5 (main)  ──▶ review-loop: Claude code review (no GPT sub)
- any day    builder by task: mechanical Haiku 5.5 · specced Sonnet 5.5 · design Opus 5.5
-            researcher: Sonnet 5.5 · Explore: Haiku 5.5 · Fable: advisor
+            implement                  review                          scout / research
+ Codex      Configured default ──▶     Codex · GPT-6.3 Astra / 6.1 sol ──▶ fix ──▶ merge
+            Opus 5.6 (main)            on every PR
+ no Codex   Opus 5.6 (main)    ──▶     review-loop: Claude code review (no GPT sub)
+ any day    builder by task: mechanical Haiku 5.5 / Helium · specced Sonnet 5.6 · design Opus 5.6
+            researcher: Sonnet 5.6 / Neon · Explore: Haiku 5.5 / Helium
 ```
 
-| Model | Where I lean on it | Evidence |
+### Active models (checked 2026-12-22)
+
+| Model | Role | Notes / API price (input / output per 1M) |
+|---|---|---|
+| Claude Opus 5.6 (`claude-opus-5-6`) | Main session, architecture, long-horizon builds | $4 / $20; 1M context; always-on adaptive thinking, `medium` default |
+| Claude Sonnet 5.6 (`claude-sonnet-5-6`) | Specced builds, subagents, everyday work | $2 / $10; 1M context; always-on adaptive thinking, `medium` default (was `high` on 5.5) |
+| Claude Haiku 5.5 (`claude-haiku-5-5`) | Swarms, scouts, mechanical builds | $0.10 / $0.50 ≤100K, $0.50 / $2.50 >100K; pinned via `ANTHROPIC_DEFAULT_HAIKU_MODEL` |
+| Claude Fable 5.2 (`claude-fable-5-2`) | Hardest work only, at `high` effort | $8 / $40; explicit opt-in only |
+| GPT-6.3 Astra (`gpt-6.3-astra`) | Codex default (`low` effort), deep review/reasoning | $8 / $40 ≤272K, $16 / $60 >272K; fixed effort (`low`–`max`) or Persistent (`24h`) |
+| Gemini 4 Neon (`gemini-4-neon`) | Antigravity planner, multimodal synthesis | $3 / $15; 1M unified context; paid tier only |
+| Gemini Helium (`gemini-helium`) | Antigravity fast executor, parallel subagents | $1.50 / $7.50; 1M unified context |
+
+### Historical usage (July–October 2026)
+
+| Model | Where I leaned on it | Evidence |
 |---|---|---|
 | Opus 5 → 5.5 | the main session, nearly always | ~71k of ~85k main-session turns; Opus 5.5 took over in September |
 | Fable 5 / 5.1 | switched to for the hardest work, never as a subagent | ~9.5k turns; 19 of the named `/model` switches |
@@ -46,22 +61,29 @@ falls back to `review-loop` with Claude code review.
 
 | Task | Model |
 |---|---|
-| Plan, spec, decide | Opus 5.5 (main session), with Fable 5.2 as advisor; a Fable session only to coordinate a planned orchestration |
-| Mechanical code | Haiku 5.5 builder, or the Codex default |
-| Specced code | Sonnet 5.5 builder |
-| Code that needs design calls | Opus 5.5 builder |
-| Find files and call sites | Haiku 5.5 (Explore) |
-| Read the web and weigh sources | Sonnet 5.5 (researcher) |
-| Final PR review | GPT-6.1 sol with Codex; Claude-only `review-loop` otherwise |
+| Plan, spec, decide | Opus 5.6 (Claude main) or Gemini 4 Neon (Antigravity planner); a Fable 5.2 session only on my word |
+| Mechanical code | Haiku 5.5 builder, Gemini Helium, or the Codex default |
+| Specced code | Sonnet 5.6 builder or Gemini Helium |
+| Code that needs design calls | Opus 5.6 builder or Gemini 4 Neon |
+| Find files and call sites | Haiku 5.5 (Explore) or Gemini Helium |
+| Read the web and weigh sources | Sonnet 5.6 (researcher) or Gemini 4 Neon |
+| Final PR review | GPT-6.3 Astra (or 6.1 sol) with Codex; Claude-only `review-loop` otherwise |
 
 Split independent tasks when they outgrow the brief. Increase effort or choose a stronger
 model when the work needs deeper reasoning. The profiles leave explicit choices available.
 
 Subagents run at `medium` effort (`CLAUDE_CODE_SUBAGENT_EFFORT`); an adapter asks for `high` only
-where the job needs it. Failure: `high` on every subagent cost about 1.4× for a
-few points (Opus 5.5 on SWE-bench Pro: medium is ~2.5 points under high at ~70% of the cost).
-`ANTHROPIC_DEFAULT_HAIKU_MODEL` pins `haiku` to Haiku 5.5. Failure: on Bedrock, Google Cloud,
+where the job needs it. Opus 5.6 and Sonnet 5.6 both default to `medium` effort and automatic
+compaction, so [shared settings](../home/claude/settings.shared.json) no longer repeat those defaults
+per model. `ANTHROPIC_DEFAULT_HAIKU_MODEL` pins `haiku` to Haiku 5.5. Failure: on Bedrock, Google Cloud,
 Foundry, Claude Platform on AWS or Claude Code before v2.1.293, the alias still means Haiku 4.5.
+
+### Retired: Fable 5.2 as advisor (removed Dec 2026)
+
+`advisorModel: fable` was removed from `home/claude/settings.shared.json` (previously added
+Nov 13 2026). Anthropic deprecated the `/advisor` tool and scheduled global shutdown for
+January 5, 2027, recommending a single strong model instead. It also read the whole session
+uncached on each consult (~$0.38 at 42K tokens, ~$1.60 at 200K tokens).
 
 ### Where the picks depart from Anthropic's guide
 
@@ -76,11 +98,13 @@ just defer:
 The evidence is the guide's SWE-bench Pro, FrontierCode 2.0 and Terminal-Bench 3.0 figures, and its Claude
 Code docs on the `haiku` alias and Explore.
 
-### Picking a thread's model by complexity (Nov 12 2026)
+### Historical notes: picking by complexity and advisor trial (Nov 2026)
+
+These November 2026 notes cover the 5.5 generation and the now-removed advisor trial. Keep the
+per-task tiering logic, but use the active pricing table above for 5.6 / Astra 6.3 / Neon / Helium.
 
 A thread gets the cheapest model that fits its task: mechanical work on Haiku 5.5, specced work on
-Sonnet 5.5, design on Opus 5.5. A Fable 5.2 session runs only on my word; Fable advises any
-session (see below). Evidence:
+Sonnet 5.5, design on Opus 5.5. A Fable 5.2 session runs only on my word. Evidence:
 
 - Prices per million tokens, input/output (platform.claude.com/docs/en/about-claude/pricing):
   Haiku 5.5 $0.10/$0.50 for a prompt up to 100,000 tokens and $0.50/$2.50 over it; Sonnet 5.5
@@ -105,11 +129,9 @@ Cards: [Haiku 5.5](https://www.anthropic.com/document/claude-haiku-5-5-system-ca
 [Fable 5.2 and Mythos 5.2](https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card),
 [Opus 5.5](https://www-cdn.anthropic.com/fc1b44717c85dc068bc6ba5024219938094694bd/Claude%20Opus%205.5%20System%20Card.pdf).
 
-### Fable 5.2 as advisor (Nov 13 2026)
+### Fable 5.2 advisor trial notes (Nov 13 2026, retired)
 
-`advisorModel: fable` in `home/claude/settings.shared.json` lets every session, subagents too,
-consult Fable 5.2 ([advisor docs](https://code.claude.com/docs/en/advisor.md)). Fable runs a
-session only to coordinate a planned orchestration. Evidence:
+Previously, `advisorModel: fable` let sessions consult Fable 5.2 ([advisor docs](https://code.claude.com/docs/en/advisor.md)). Evidence from that trial:
 
 - A planning session ran on Fable 5.2. It was
   a planning request, which these picks give to Opus. Fable did the hands-on work itself (276 Bash

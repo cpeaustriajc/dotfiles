@@ -15,7 +15,7 @@ from check_typed_skills import POLICY, TYPED, frontmatter
 
 # Local regression budgets, in the same four-character units as check_skills.py.
 COMMON = ('home/agents.md',)
-CLAUDE = COMMON + ('home/claude/claude-code.md', 'home/claude/output-styles/lucid.md')
+CLAUDE = COMMON + ('home/claude/output-styles/lucid.md',)
 CODEX = COMMON
 PROFILES = {'Claude': CLAUDE, 'Codex': CODEX}
 PROJECT = 'AGENTS.md'

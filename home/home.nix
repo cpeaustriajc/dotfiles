@@ -72,13 +72,12 @@ in
     '';
     ".zshrc".source = link "zshrc";
 
-    ".claude/CLAUDE.md".text = builtins.readFile ./agents.md + "\n" + builtins.readFile ./claude/claude-code.md;
+    ".claude/CLAUDE.md".text = builtins.readFile ./agents.md;
     # claude_work (CLAUDE_CONFIG_DIR=~/.claude.work) gets the same rules; hooks and status line
     # stay in ~/.claude and claude/settings.work.json points at them.
-    ".claude.work/CLAUDE.md".text = builtins.readFile ./agents.md + "\n" + builtins.readFile ./claude/claude-code.md;
+    ".claude.work/CLAUDE.md".text = builtins.readFile ./agents.md;
     ".codex/AGENTS.md".text = builtins.readFile ./agents.md;
 
-    ".claude/prompting.md".source = link "claude/prompting.md";
     ".claude/statusline-command.sh".source = link "claude/statusline-command.sh";
     ".claude/output-styles".source = link "claude/output-styles";
     # One link per hook: the live hooks folder also holds machine-only hooks.
